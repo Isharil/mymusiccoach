@@ -1,6 +1,40 @@
+import { useState } from 'react';
 import { Archive } from 'lucide-react';
+import { EXERCISE_CATEGORIES } from '../../constants/appData';
 import { useApp } from '../../context/AppContext';
 import { useBackHandler } from '../../hooks/useBackHandler';
+import { PIECE_STATUSES } from '../../utils/repertoire';
+
+const FILTER_ALL = 'all';
+
+// Pastilles de filtre au-dessus d'une liste à cocher (catégories d'exercices, statuts des morceaux)
+const FilterChips = ({ label, options, value, onChange }) => (
+  <div role="group" aria-label={label} className="flex gap-2 overflow-x-auto pb-2 mb-1">
+    {options.map(option => (
+      <button
+        key={option.value}
+        type="button"
+        onClick={() => onChange(option.value)}
+        aria-pressed={value === option.value}
+        className={`px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+          value === option.value
+            ? 'bg-purple-600 text-white'
+            : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600'
+        }`}
+      >
+        {option.label}
+      </button>
+    ))}
+  </div>
+);
+
+// Coche ou décoche un id dans un ensemble (état React)
+const toggleIn = (setter, id) => setter(prev => {
+  const next = new Set(prev);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  return next;
+});
 
 const WorkoutFormModal = () => {
   const {
@@ -9,6 +43,35 @@ const WorkoutFormModal = () => {
     workoutName, workouts
   } = useApp();
   useBackHandler(() => { setShowCreateWorkout(false); setEditingWorkout(null); });
+
+  // Éléments cochés : ils restent cochés quand un filtre les masque
+  const [selectedExercises, setSelectedExercises] = useState(() => new Set(editingWorkout?.exercises ?? []));
+  const [selectedPieces, setSelectedPieces] = useState(() => new Set(editingWorkout?.pieces ?? []));
+  const [exerciseFilter, setExerciseFilter] = useState(FILTER_ALL);
+  const [pieceFilter, setPieceFilter] = useState(FILTER_ALL);
+
+  // Filtres proposés : seulement les catégories et statuts présents, avec leur nombre d'éléments
+  const usedCategories = [
+    ...EXERCISE_CATEGORIES.filter(cat => exercises.some(ex => ex.category === cat)),
+    ...new Set(exercises.map(ex => ex.category).filter(cat => cat && !EXERCISE_CATEGORIES.includes(cat))),
+  ];
+  const usedStatuses = PIECE_STATUSES.filter(status => pieces.some(piece => piece.status === status));
+  const exerciseFilterOptions = [
+    { value: FILTER_ALL, label: t('categories.all') },
+    ...usedCategories.map(cat => ({
+      value: cat,
+      label: `${translateCategory(cat)} (${exercises.filter(ex => ex.category === cat).length})`,
+    })),
+  ];
+  const pieceFilterOptions = [
+    { value: FILTER_ALL, label: t('categories.all') },
+    ...usedStatuses.map(status => ({
+      value: status,
+      label: `${t(`repertoire.status.${status}`)} (${pieces.filter(piece => piece.status === status).length})`,
+    })),
+  ];
+  const exerciseHidden = (ex) => exerciseFilter !== FILTER_ALL && ex.category !== exerciseFilter;
+  const pieceHidden = (piece) => pieceFilter !== FILTER_ALL && piece.status !== pieceFilter;
 
   return (
     <div className="fixed inset-0 bg-white dark:bg-gray-800 z-50 flex flex-col max-w-md sm:max-w-lg md:max-w-2xl landscape:max-w-2xl mx-auto h-screen" role="dialog" aria-modal="true">
@@ -108,18 +171,27 @@ const WorkoutFormModal = () => {
           </div>
 
           <div className="pb-4">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">{t('workout.selectExercises')}</label>
+            <p className="flex items-baseline justify-between gap-2 text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+              <span>{t('workout.selectExercises')}</span>
+              {selectedExercises.size > 0 && (
+                <span className="text-xs text-purple-600 dark:text-purple-400">{t('workout.selectedCount', { count: selectedExercises.size })}</span>
+              )}
+            </p>
+            {usedCategories.length > 1 && (
+              <FilterChips label={t('workout.filterExercises')} options={exerciseFilterOptions} value={exerciseFilter} onChange={setExerciseFilter} />
+            )}
             <div className="space-y-2">
               {exercises.map(ex => (
                 <label
                   key={ex.id}
-                  className="flex items-center gap-3 p-3 bg-white dark:bg-gray-800 rounded-xl cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-700 border border-gray-200 dark:border-gray-700"
+                  className={`${exerciseHidden(ex) ? 'hidden' : 'flex'} items-center gap-3 p-3 bg-white dark:bg-gray-800 rounded-xl cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-700 border border-gray-200 dark:border-gray-700`}
                 >
                   <input
                     type="checkbox"
                     name="exercises"
                     value={ex.id}
-                    defaultChecked={editingWorkout?.exercises.includes(ex.id)}
+                    checked={selectedExercises.has(ex.id)}
+                    onChange={() => toggleIn(setSelectedExercises, ex.id)}
                     className="w-5 h-5 text-purple-600 dark:text-purple-400 rounded focus:ring-purple-500 dark:focus:ring-purple-400"
                   />
                   <div className="flex-1">
@@ -134,18 +206,27 @@ const WorkoutFormModal = () => {
           {/* Morceaux du répertoire */}
           {pieces.length > 0 && (
             <fieldset className="pb-4">
-              <legend className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">🎵 {t('workout.selectPieces')}</legend>
+              <legend className="w-full flex items-baseline justify-between gap-2 text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                <span>🎵 {t('workout.selectPieces')}</span>
+                {selectedPieces.size > 0 && (
+                  <span className="text-xs text-purple-600 dark:text-purple-400">{t('workout.selectedCount', { count: selectedPieces.size })}</span>
+                )}
+              </legend>
+              {usedStatuses.length > 1 && (
+                <FilterChips label={t('workout.filterPieces')} options={pieceFilterOptions} value={pieceFilter} onChange={setPieceFilter} />
+              )}
               <div className="space-y-2">
                 {pieces.map(piece => (
                   <label
                     key={piece.id}
-                    className="flex items-center gap-3 p-3 bg-white dark:bg-gray-800 rounded-xl cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
+                    className={`${pieceHidden(piece) ? 'hidden' : 'flex'} items-center gap-3 p-3 bg-white dark:bg-gray-800 rounded-xl cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700`}
                   >
                     <input
                       type="checkbox"
                       name="pieces"
                       value={piece.id}
-                      defaultChecked={editingWorkout?.pieces?.includes(piece.id)}
+                      checked={selectedPieces.has(piece.id)}
+                      onChange={() => toggleIn(setSelectedPieces, piece.id)}
                       className="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500"
                     />
                     <div className="flex-1 min-w-0">

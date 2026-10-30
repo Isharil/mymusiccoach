@@ -512,6 +512,48 @@ describe('MyMusicCoach', () => {
     });
   });
 
+  it('filtre les exercices et les morceaux à ajouter à une session, sans perdre les éléments cochés', async () => {
+    const exercise = (id, name, category) => ({
+      id, name, category, duration: '5 min', sets: '3 séries', type: 'none', difficulty: 'Débutant', description: '', tempoHistory: [],
+    });
+    await set('mmc_exercises', [exercise(1, 'Spider walk', 'Technique'), exercise(2, 'Alternate picking', 'Technique'), exercise(3, 'Funk groove', 'Rythme')]);
+    await set('mmc_pieces', [
+      { id: 1, title: 'Romance', status: 'learning', addedAt: '2026-10-01', reviewStage: 0, tempoHistory: [] },
+      { id: 2, title: 'Asturias', status: 'toLearn', addedAt: '2026-10-01', reviewStage: 0, tempoHistory: [] },
+    ]);
+    const { user, container } = await startApp();
+    const field = (name) => container.querySelector(`[name="${name}"]`);
+    const row = (name) => screen.getByRole('checkbox', { name: new RegExp(name) }).closest('label');
+
+    await user.click(nav('Library'));
+    await user.click(screen.getByRole('button', { name: 'Sessions' }));
+    await user.click(screen.getByRole('button', { name: 'Create a session' }));
+    await user.type(field('name'), 'Filtered routine');
+    await user.type(field('duration'), '20 min');
+    await user.type(field('category'), 'Mixed');
+
+    // Exercices : une technique cochée, puis filtre Rythme
+    await user.click(screen.getByRole('checkbox', { name: /Spider walk/ }));
+    const exerciseFilters = screen.getByRole('group', { name: 'Filter exercises by category' });
+    expect(within(exerciseFilters).getAllByRole('button').map(b => b.textContent)).toEqual(['All', 'Technique (2)', 'Rhythm (1)']);
+    await user.click(within(exerciseFilters).getByRole('button', { name: 'Rhythm (1)' }));
+    expect(row('Spider walk').className).toMatch(/\bhidden\b/);
+    expect(row('Funk groove').className).not.toMatch(/\bhidden\b/);
+    await user.click(screen.getByRole('checkbox', { name: /Funk groove/ }));
+    expect(screen.getByText('2 selected')).toBeTruthy();
+
+    // Morceaux : filtre par statut
+    const pieceFilters = screen.getByRole('group', { name: 'Filter pieces by status' });
+    await user.click(within(pieceFilters).getByRole('button', { name: 'To learn (1)' }));
+    expect(row('Romance').className).toMatch(/\bhidden\b/);
+    await user.click(screen.getByRole('checkbox', { name: /Asturias/ }));
+
+    // Les exercices masqués par le filtre restent dans la session
+    await user.click(screen.getByRole('button', { name: /Create session/ }));
+    const workouts = await stored('mmc_workouts', (list) => list?.some(w => w.name === 'Filtered routine'));
+    expect(workouts.find(w => w.name === 'Filtered routine')).toMatchObject({ exercises: [1, 3], pieces: [2] });
+  });
+
   it('ajoute un morceau à une session, le travaille pendant la session puis corrige la session', async () => {
     await set('mmc_pieces', [{
       id: 1, title: 'Romance', artist: 'Anonymous', status: 'learning', reminder: true, reminderSince: '2026-10-01',
