@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="/input-fix.css" />
   </head>
   <body>
-    <script>try{if(localStorage.getItem('mmc_theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+    <script>try{var mmcTheme=localStorage.getItem('mmc_theme');if(mmcTheme==='dark'||mmcTheme==='contrast')document.documentElement.classList.add(mmcTheme)}catch(e){}</script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

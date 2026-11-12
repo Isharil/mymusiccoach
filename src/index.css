@@ -6,6 +6,47 @@ html.dark {
   color-scheme: dark;
 }
 
+/* Contraste élevé : les couleurs deviennent noir et blanc (tailwind.config.js). Ici, ce que les
+   variables ne suffisent pas à rendre lisible. */
+html.contrast,
+html.contrast body {
+  background: #fff;
+}
+html.contrast body > #root > div {
+  background: #fff;
+}
+/* Bordures et traits de séparation noirs (sauf bordures volontairement invisibles) */
+html.contrast *:not(.border-transparent) {
+  border-color: #000;
+}
+/* Cartes : contour noir net au lieu d'une ombre */
+html.contrast .shadow,
+html.contrast .shadow-sm,
+html.contrast .shadow-md,
+html.contrast .shadow-lg,
+html.contrast .shadow-xl,
+html.contrast .shadow-2xl {
+  box-shadow: 0 0 0 2px #000;
+}
+/* Texte indicatif des champs : distinct d'une valeur saisie */
+html.contrast ::placeholder {
+  color: #4b4b4b;
+  font-style: italic;
+  opacity: 1;
+}
+/* Bouton désactivé à fond coloré : blanc à bordure pointillée (au lieu de noir sur noir) */
+html.contrast button:disabled[class*="bg-"] {
+  background: #fff;
+  color: #000;
+  border: 2px dashed #000;
+  opacity: 1;
+}
+/* Focus clavier bien visible */
+html.contrast :focus-visible {
+  outline: 3px solid #000;
+  outline-offset: 2px;
+}
+
 /* Lecteur de tablatures (alphaTab) : mesure en cours, temps joué, passage sélectionné */
 .at-cursor-bar { background: rgba(147, 51, 234, 0.12); }
 .at-cursor-beat { background: rgba(124, 58, 237, 0.85); width: 3px; }

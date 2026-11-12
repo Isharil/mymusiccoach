@@ -288,6 +288,8 @@
     "themeLight": "Hell",
     "themeDark": "Dunkel",
     "themeAuto": "Auto (System)",
+    "themeContrast": "Hoher Kontrast",
+    "themeContrastHint": "Schwarz-weiß, damit Texte und Schaltflächen besser zu erkennen sind.",
     "longTermGoal": "Langfristiges Ziel",
     "longTermGoalPlaceholder": "Z.B.: Eruption von Van Halen komplett spielen",
     "cycleStartDate": "Startdatum des 4-Wochen-Zyklus",

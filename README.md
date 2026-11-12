@@ -82,6 +82,7 @@ Application mobile et web pour accompagner les musiciens dans leur pratique quot
 - **Personnalisation** : Nom d'utilisateur
 - **Rappels** : Activation/désactivation et heure du rappel quotidien
 - **Langue** : Sélection de la langue de l'interface
+- **Thème** : clair, sombre, automatique ou **contraste élevé** (noir et blanc, pour les personnes malvoyantes)
 - **Sauvegarde** : Export/Import des données
 - **Réinitialisation** : Remise à zéro de l'application
 
@@ -153,7 +154,7 @@ src/
 │   ├── useTimer.js         # Chronomètre d'exercice (Wake Lock)
 │   ├── useNotifications.js # Notifications locales Android
 │   ├── useFileExport.js    # Export de fichiers selon la plateforme
-│   └── useTheme.js         # Thème clair/sombre
+│   └── useTheme.js         # Thème clair/sombre/contraste élevé
 ├── constants/appData.js    # Données par défaut, catégories, badges
 ├── utils/                  # Fonctions pures : dates/séries, rapport HTML, exercices
 ├── locales/                # Traductions (fr, en, de, it, es)

@@ -512,6 +512,23 @@ describe('MyMusicCoach', () => {
     });
   });
 
+  it('applique le thème contraste élevé choisi dans les réglages', async () => {
+    const { user } = await startApp();
+    await user.click(nav('Settings'));
+    const themes = screen.getByRole('group', { name: 'Theme' });
+    await user.click(within(themes).getByRole('button', { name: 'High contrast' }));
+
+    expect(within(themes).getByRole('button', { name: 'High contrast' }).getAttribute('aria-pressed')).toBe('true');
+    await waitFor(() => expect(document.documentElement.classList.contains('contrast')).toBe(true));
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(localStorage.getItem('mmc_theme')).toBe('contrast');
+    await stored('mmc_settings', (s) => s?.theme === 'contrast');
+
+    // Retour au thème clair
+    await user.click(within(themes).getByRole('button', { name: 'Light' }));
+    await waitFor(() => expect(document.documentElement.classList.contains('contrast')).toBe(false));
+  });
+
   it('filtre les exercices et les morceaux à ajouter à une session, sans perdre les éléments cochés', async () => {
     const exercise = (id, name, category) => ({
       id, name, category, duration: '5 min', sets: '3 séries', type: 'none', difficulty: 'Débutant', description: '', tempoHistory: [],

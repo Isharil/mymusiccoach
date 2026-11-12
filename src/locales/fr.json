@@ -288,6 +288,8 @@
     "themeLight": "Clair",
     "themeDark": "Sombre",
     "themeAuto": "Auto (système)",
+    "themeContrast": "Contraste élevé",
+    "themeContrastHint": "Noir et blanc, pour mieux distinguer les textes et les boutons.",
     "longTermGoal": "Objectif à long terme",
     "longTermGoalPlaceholder": "Ex : Jouer Eruption de Van Halen en entier",
     "cycleStartDate": "Début du cycle de 4 semaines",

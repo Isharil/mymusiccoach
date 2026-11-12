@@ -3,6 +3,14 @@ import { availableLanguages } from '../../locales';
 import { clearAppStorage } from '../../hooks/useIndexedDB';
 import { useApp } from '../../context/AppContext';
 
+// Thèmes proposés (useTheme) ; le contraste élevé affiche l'app en noir et blanc
+const THEMES = [
+  { mode: 'auto', labelKey: 'settings.themeAuto' },
+  { mode: 'light', labelKey: 'settings.themeLight' },
+  { mode: 'dark', labelKey: 'settings.themeDark' },
+  { mode: 'contrast', labelKey: 'settings.themeContrast' },
+];
+
 const SettingsPage = () => {
   const {
     handleExportData, handleImportData, isNativePlatform, nativeAppInfo, notificationPermission,
@@ -87,22 +95,26 @@ const SettingsPage = () => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('settings.theme')}</label>
-          <div className="flex rounded-xl overflow-hidden border border-gray-300 dark:border-gray-600">
-            {['auto', 'light', 'dark'].map(mode => (
+          <p id="settings-theme-label" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('settings.theme')}</p>
+          <div role="group" aria-labelledby="settings-theme-label" className="grid grid-cols-2 gap-2">
+            {THEMES.map(({ mode, labelKey }) => (
               <button
                 key={mode}
                 onClick={() => setSettings({...settings, theme: mode})}
-                className={`flex-1 py-3 text-sm font-medium transition-colors ${
+                aria-pressed={settings.theme === mode}
+                className={`py-3 px-2 rounded-xl border text-sm font-medium transition-colors ${
                   settings.theme === mode
-                    ? 'bg-purple-600 text-white'
-                    : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
+                    ? 'bg-purple-600 border-purple-600 text-white'
+                    : 'bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
                 }`}
               >
-                {mode === 'auto' ? t('settings.themeAuto') : mode === 'light' ? t('settings.themeLight') : t('settings.themeDark')}
+                {t(labelKey)}
               </button>
             ))}
           </div>
+          {settings.theme === 'contrast' && (
+            <p className="text-xs text-gray-600 dark:text-gray-400 mt-2">{t('settings.themeContrastHint')}</p>
+          )}
         </div>
 
         <div>

@@ -59,8 +59,15 @@ modification.
 | `mmc_goals` | Ancienne donnée, plus utilisée (conservée dans les sauvegardes) |
 | `mmc_migration_done` | Migration depuis localStorage déjà faite |
 
-En plus, `localStorage.mmc_theme` mémorise le thème résolu (`light` ou `dark`). Un script de
-`index.html` le lit pour appliquer le mode sombre avant le chargement de React, sans flash blanc.
+En plus, `localStorage.mmc_theme` mémorise le thème résolu (`light`, `dark` ou `contrast`). Un script
+de `index.html` le lit pour appliquer le thème avant le chargement de React, sans flash blanc.
+
+**Contraste élevé** (`settings.theme === 'contrast'`, classe `contrast` sur `<html>`) : les couleurs
+Tailwind des familles utilisées passent par des variables CSS (`--color-<famille>-<nuance>`, voir
+`tailwind.config.js`). Le thème les redéfinit en noir et blanc : nuances 50 à 200 en blanc (fonds),
+les autres en noir (textes, boutons, bordures). `index.css` complète : contours noirs au lieu des
+ombres, texte indicatif en italique, boutons désactivés en pointillés. Une nouvelle famille de
+couleurs doit être ajoutée à `FAMILIES` dans `tailwind.config.js`.
 
 ### Modèles
 
