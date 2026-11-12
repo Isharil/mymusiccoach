@@ -183,26 +183,22 @@ const SettingsPage = () => {
 
             {/* Info si notifications désactivées */}
             {notificationPermission === 'granted' && !settings.notifications && (
-              <div className="bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-700 rounded-xl p-3">
-                <p className="text-xs text-yellow-800 dark:text-yellow-300">
-                  ℹ️ {t('settings.notificationsOff')}
-                </p>
-              </div>
+              <p className="text-xs text-gray-600 dark:text-gray-400">
+                ℹ️ {t('settings.notificationsOff')}
+              </p>
             )}
           </div>
         ) : (
           /* Message pour la version desktop/iOS */
-          <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded-xl p-4">
-            <div className="flex items-start gap-3">
-              <Bell className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
-              <div>
-                <p className="text-sm font-medium text-blue-900 dark:text-blue-200 mb-1">
-                  {t('settings.mobileOnly')}
-                </p>
-                <p className="text-xs text-blue-700 dark:text-blue-300">
-                  {t('settings.mobileOnlyDesc')}
-                </p>
-              </div>
+          <div className="flex items-start gap-3">
+            <Bell aria-hidden="true" className="w-5 h-5 text-gray-500 dark:text-gray-400 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-1">
+                {t('settings.mobileOnly')}
+              </p>
+              <p className="text-xs text-gray-600 dark:text-gray-400">
+                {t('settings.mobileOnlyDesc')}
+              </p>
             </div>
           </div>
         )}
@@ -264,42 +260,37 @@ const SettingsPage = () => {
             />
           </label>
         </div>
-        <div className="mt-4 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded-xl p-3">
-          <p className="text-xs text-blue-800">
-            💡 {t('settings.autoSaveInfo')}
-          </p>
-        </div>
+        <p className="mt-4 text-xs text-gray-600 dark:text-gray-400">
+          💡 {t('settings.autoSaveInfo')}
+        </p>
       </div>
 
       {/* À propos */}
       <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-lg p-6">
         <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-4">{t('settings.about')}</h3>
-        <div className="space-y-3">
-          <div className="flex items-center justify-between py-2">
+        <div className="divide-y divide-gray-100 dark:divide-gray-700">
+          <div className="flex items-center justify-between py-3">
             <span className="text-gray-600 dark:text-gray-400">{t('settings.version')}</span>
             <span className="font-medium text-gray-900 dark:text-gray-100">{__APP_VERSION__}</span>
           </div>
           {/* Le code web embarqué ne correspond pas à l'app installée : build/sync oublié */}
           {nativeAppInfo?.version && nativeAppInfo.version !== __APP_VERSION__ && (
-            <div className="bg-amber-50 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700 rounded-xl p-3">
-              <p className="text-xs text-amber-800 dark:text-amber-300">
-                ⚠️ {t('settings.versionMismatch', { web: __APP_VERSION__, native: nativeAppInfo.version })}
-              </p>
-            </div>
+            <p className="py-3 text-xs text-amber-800 dark:text-amber-300">
+              ⚠️ {t('settings.versionMismatch', { web: __APP_VERSION__, native: nativeAppInfo.version })}
+            </p>
           )}
           <button
             onClick={() => setShowPrivacyPolicy(true)}
-            className="w-full flex items-center justify-between py-3 px-4 bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-colors"
+            className="w-full flex items-center justify-between py-3 transition-colors"
           >
             <span className="text-gray-700 dark:text-gray-300 font-medium">
               {t('settings.privacyPolicy')}
             </span>
             <ChevronRight aria-hidden="true" className="w-5 h-5 text-gray-400 dark:text-gray-500" />
           </button>
-          <p className="text-xs text-gray-500 dark:text-gray-400 px-1">{t('settings.licenses')}</p>
           <button
             onClick={() => { setSettings(prev => ({ ...prev, onboardingDone: false })); setOnboardingStep(0); }}
-            className="w-full flex items-center justify-between py-3 px-4 bg-purple-50 dark:bg-purple-900/30 hover:bg-purple-100 dark:hover:bg-purple-900/50 rounded-xl transition-colors"
+            className="w-full flex items-center justify-between py-3 transition-colors"
           >
             <span className="text-purple-700 dark:text-purple-300 font-medium">
               {t('settings.restartTutorial')}
@@ -307,6 +298,7 @@ const SettingsPage = () => {
             <ChevronRight aria-hidden="true" className="w-5 h-5 text-purple-400 dark:text-purple-500" />
           </button>
         </div>
+        <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">{t('settings.licenses')}</p>
       </div>
 
       {/* Zone de réinitialisation */}

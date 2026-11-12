@@ -206,11 +206,11 @@ const StatsPage = () => {
           return (
             <div className="mb-4">
               <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{t('stats.nextBadges')}</p>
-              <div className="space-y-2">
+              <div className="divide-y divide-gray-100 dark:divide-gray-700">
                 {nextTwoBadges.map(badge => (
                   <div
                     key={badge.id}
-                    className="bg-gray-100 dark:bg-gray-700 rounded-xl p-3 flex items-center gap-3"
+                    className="py-3 flex items-center gap-3"
                   >
                     <span className="text-2xl grayscale opacity-50">{badge.icon}</span>
                     <div className="flex-1 min-w-0">
@@ -241,9 +241,9 @@ const StatsPage = () => {
 
       <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-lg p-6">
         <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-4">{t('stats.recentHistory')}</h2>
-        <div className="space-y-3">
+        <div className="divide-y divide-gray-100 dark:divide-gray-700">
           {sessionHistory.slice().reverse().slice(0, showAllHistory ? sessionHistory.length : 1).map(session => (
-            <div key={session.id} className="border border-gray-200 dark:border-gray-700 rounded-xl p-4">
+            <div key={session.id} className="py-4 first:pt-0">
               <div className="flex justify-between items-start mb-2">
                 <div>
                   <h3 className="font-bold text-gray-900 dark:text-gray-100">{session.workoutName}</h3>
@@ -310,7 +310,7 @@ const StatsPage = () => {
             </p>
           </div>
         ) : (
-          <div className="space-y-6">
+          <div className="divide-y divide-gray-100 dark:divide-gray-700">
             {tempoExercises
               .slice(0, showAllTempos ? tempoExercises.length : 1)
               .map(exercise => {
@@ -320,7 +320,7 @@ const StatsPage = () => {
                 const progression = history.length > 1 ? maxTempo - history[0].tempo : 0;
 
                 return (
-                  <div key={exercise.id} className="border-2 border-gray-200 dark:border-gray-700 rounded-2xl p-4">
+                  <div key={exercise.id} className="py-4 first:pt-0">
                     <div className="mb-4">
                       <h3 className="font-bold text-gray-900 dark:text-gray-100 mb-1">{exerciseName(exercise)}</h3>
                       <div className="flex items-center gap-3 text-sm">

@@ -75,8 +75,9 @@ const FreePracticeModal = () => {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
+          {/* L'une sous l'autre sur un écran étroit : le champ date d'Android est large */}
+          <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-4">
+            <div className="min-w-0">
               <label htmlFor="free-date" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('freePractice.date')}</label>
               <input
                 id="free-date"

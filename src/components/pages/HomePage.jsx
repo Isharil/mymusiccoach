@@ -3,6 +3,22 @@ import { useApp } from '../../context/AppContext';
 import PracticeTimeSummary from '../PracticeTimeSummary';
 import { duePieces, workoutPieces } from '../../utils/repertoire';
 
+// Bouton d'outil de l'accueil. L'icône et la flèche gardent leur taille quand la description
+// passe sur plusieurs lignes (sinon le bouton paraît décalé sur les écrans étroits).
+const ToolButton = ({ onClick, gradient, icon, title, description }) => (
+  <button
+    onClick={onClick}
+    className={`w-full bg-gradient-to-r ${gradient} text-white p-4 rounded-2xl shadow-md hover:shadow-lg transition-all flex items-center gap-4 text-left`}
+  >
+    <div className="bg-white/20 rounded-xl p-3 flex-shrink-0">{icon}</div>
+    <div className="flex-1 min-w-0">
+      <p className="font-bold text-lg">{title}</p>
+      <p className="text-sm text-white/80">{description}</p>
+    </div>
+    <ChevronRight aria-hidden="true" className="w-6 h-6 flex-shrink-0" />
+  </button>
+);
+
 const HomePage = () => {
   const {
     earnedBadges, exerciseName, exercises, getBadgeDescription, getBadgeName,
@@ -53,8 +69,8 @@ const HomePage = () => {
           {getTodayWorkouts().length > 0 ? (
             <div className="space-y-4">
               {isTodaySessionCompleted() && (
-                <div className="bg-green-50 dark:bg-green-900/30 border-2 border-green-200 dark:border-green-700 rounded-xl p-4 flex items-center gap-3">
-                  <div className="bg-green-500 rounded-full p-2">
+                <div className="flex items-center gap-3">
+                  <div className="bg-green-500 rounded-full p-2 flex-shrink-0">
                     <Check className="w-5 h-5 text-white" />
                   </div>
                   <div>
@@ -73,11 +89,7 @@ const HomePage = () => {
                 const completedSession = getCompletedSessionForWorkout(workout.id);
                 return (
                   <div key={workout.id} className="space-y-3">
-                    <div className={`rounded-xl p-5 ${
-                      completed
-                        ? 'bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/30 dark:to-green-800/30'
-                        : 'bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/30 dark:to-purple-800/30'
-                    }`}>
+                    <div>
                       <div className="flex items-center justify-between mb-2">
                         <h3 className="font-bold text-gray-900 dark:text-gray-100 text-lg">
                           {workoutName(workout)}
@@ -144,12 +156,13 @@ const HomePage = () => {
                     </div>
 
                     {/* Aperçu des exercices */}
-                    <div className="space-y-2">
+                    <div>
                       <p className="text-sm font-semibold text-gray-700 dark:text-gray-300">{t('home.sessionExercises')}</p>
+                      <div className="divide-y divide-gray-100 dark:divide-gray-700">
                       {workout.exercises.map((exId) => {
                         const exercise = exercises.find(e => e.id === exId);
                         return exercise ? (
-                          <div key={exId} className="bg-gray-50 dark:bg-gray-700 rounded-lg p-3 flex items-center justify-between">
+                          <div key={exId} className="py-3 flex items-center justify-between gap-3">
                             <div className="flex items-center gap-3">
                               {exercise.type === 'video' && <Video className="w-4 h-4 text-purple-600 dark:text-purple-400" />}
                               {exercise.type === 'file' && <FileText className="w-4 h-4 text-blue-600 dark:text-blue-400" />}
@@ -169,7 +182,7 @@ const HomePage = () => {
                         ) : null;
                       })}
                       {workoutPieces(workout, pieces).map(piece => (
-                        <div key={`piece-${piece.id}`} className="bg-emerald-50 dark:bg-emerald-900/20 rounded-lg p-3 flex items-center gap-3">
+                        <div key={`piece-${piece.id}`} className="py-3 flex items-center gap-3">
                           <Music aria-hidden="true" className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                           <div className="min-w-0">
                             <p className="text-sm font-medium text-gray-900 dark:text-gray-100 break-words">{piece.title}</p>
@@ -177,6 +190,7 @@ const HomePage = () => {
                           </div>
                         </div>
                       ))}
+                      </div>
                     </div>
                   </div>
                 );
@@ -273,62 +287,40 @@ const HomePage = () => {
         </div>
       </div>
 
-      {/* Outils */}
-      <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-lg p-6">
-        <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-4">{t('home.tools')}</h2>
-        <button
-          onClick={() => setShowMetronome(true)}
-          className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white p-4 rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center gap-4"
-        >
-          <div className="bg-white/20 rounded-xl p-3">
-            <img src="/metronome.svg" alt="" aria-hidden="true" className="w-7 h-7 invert" />
-          </div>
-          <div className="text-left">
-            <p className="font-bold text-lg">{t('metronome.title')}</p>
-            <p className="text-sm text-white/80">{t('home.metronomeDesc')}</p>
-          </div>
-          <ChevronRight aria-hidden="true" className="w-6 h-6 ml-auto" />
-        </button>
-        <button
-          onClick={() => setShowTuner(true)}
-          className="mt-3 w-full bg-gradient-to-r from-amber-500 to-orange-600 text-white p-4 rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center gap-4"
-        >
-          <div className="bg-white/20 rounded-xl p-3">
-            <AudioLines aria-hidden="true" className="w-7 h-7" />
-          </div>
-          <div className="text-left">
-            <p className="font-bold text-lg">{t('tuner.title')}</p>
-            <p className="text-sm text-white/80">{t('tuner.homeDesc')}</p>
-          </div>
-          <ChevronRight aria-hidden="true" className="w-6 h-6 ml-auto" />
-        </button>
-        <button
-          onClick={() => openTabPlayer()}
-          className="mt-3 w-full bg-gradient-to-r from-sky-500 to-indigo-600 text-white p-4 rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center gap-4"
-        >
-          <div className="bg-white/20 rounded-xl p-3">
-            <PlayCircle aria-hidden="true" className="w-7 h-7" />
-          </div>
-          <div className="text-left">
-            <p className="font-bold text-lg">{t('tabPlayer.title')}</p>
-            <p className="text-sm text-white/80">{t('tabPlayer.homeDesc')}</p>
-          </div>
-          <ChevronRight aria-hidden="true" className="w-6 h-6 ml-auto" />
-        </button>
-        <button
-          onClick={() => openFreePractice()}
-          className="mt-3 w-full bg-gradient-to-r from-teal-500 to-emerald-600 text-white p-4 rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center gap-4"
-        >
-          <div className="bg-white/20 rounded-xl p-3">
-            <PenLine aria-hidden="true" className="w-7 h-7" />
-          </div>
-          <div className="text-left">
-            <p className="font-bold text-lg">{t('freePractice.title')}</p>
-            <p className="text-sm text-white/80">{t('freePractice.logDesc')}</p>
-          </div>
-          <ChevronRight aria-hidden="true" className="w-6 h-6 ml-auto" />
-        </button>
-      </div>
+      {/* Outils : directement sur le fond, sans carte autour */}
+      <section>
+        <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-3 px-1">{t('home.tools')}</h2>
+        <div className="space-y-3">
+          <ToolButton
+            onClick={() => setShowMetronome(true)}
+            gradient="from-indigo-500 to-purple-600"
+            icon={<img src="/metronome.svg" alt="" aria-hidden="true" className="w-7 h-7 invert" />}
+            title={t('metronome.title')}
+            description={t('home.metronomeDesc')}
+          />
+          <ToolButton
+            onClick={() => setShowTuner(true)}
+            gradient="from-amber-500 to-orange-600"
+            icon={<AudioLines aria-hidden="true" className="w-7 h-7" />}
+            title={t('tuner.title')}
+            description={t('tuner.homeDesc')}
+          />
+          <ToolButton
+            onClick={() => openTabPlayer()}
+            gradient="from-sky-500 to-indigo-600"
+            icon={<PlayCircle aria-hidden="true" className="w-7 h-7" />}
+            title={t('tabPlayer.title')}
+            description={t('tabPlayer.homeDesc')}
+          />
+          <ToolButton
+            onClick={() => openFreePractice()}
+            gradient="from-teal-500 to-emerald-600"
+            icon={<PenLine aria-hidden="true" className="w-7 h-7" />}
+            title={t('freePractice.title')}
+            description={t('freePractice.logDesc')}
+          />
+        </div>
+      </section>
 
       {/* Statistiques rapides avec flammes */}
       <div className="grid grid-cols-3 gap-4">
@@ -365,12 +357,12 @@ const HomePage = () => {
             <Bell aria-hidden="true" className="w-5 h-5 text-orange-500" />
             {t('repertoire.homeTitle', { count: piecesDue.length })}
           </h2>
-          <ul className="space-y-2">
+          <ul className="divide-y divide-gray-100 dark:divide-gray-700">
             {piecesDue.map(piece => (
               <li key={piece.id}>
                 <button
                   onClick={() => { setActiveTab('library'); setLibrarySubTab('pieces'); setSelectedPieceId(piece.id); }}
-                  className="w-full text-left flex items-center justify-between gap-3 bg-emerald-50 dark:bg-emerald-900/30 rounded-xl px-4 py-3"
+                  className="w-full text-left flex items-center justify-between gap-3 py-3"
                 >
                   <span className="min-w-0">
                     <span className="block font-medium text-gray-900 dark:text-gray-100 truncate">{piece.title}</span>
