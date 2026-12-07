@@ -1,78 +1,89 @@
 import { useState } from 'react';
-import { Bell, Music2 } from 'lucide-react';
+import { Bell, ChevronRight, Music2 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { PIECE_STATUS_BADGE } from '../../constants/appData';
 import { PIECE_STATUSES, isPieceDue } from '../../utils/repertoire';
+import { matchesSearch, SEARCH_MIN_ITEMS } from '../../utils/search';
+import { EmptyState, FilterChips, ListHeader, SearchField } from './ListLayout';
 
-// Bibliothèque > Morceaux : répertoire, filtré par statut
+// Bibliothèque > Mes morceaux : répertoire, filtré par statut. Toucher un morceau ouvre sa fiche.
 const PiecesTab = () => {
-  const { pieces, setSelectedPieceId, t } = useApp();
+  const { pieces, setEditingPiece, setSelectedPieceId, t } = useApp();
   const [filter, setFilter] = useState('all');
+  const [query, setQuery] = useState('');
 
   const visible = pieces
     .filter(piece => filter === 'all' || piece.status === filter)
+    .filter(piece => matchesSearch(query, piece.title, piece.artist))
     .sort((a, b) => a.title.localeCompare(b.title));
   const countOf = (status) => pieces.filter(p => p.status === status).length;
 
   return (
-    <>
-      <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-xl p-3">
-        <p className="text-xs text-emerald-700 dark:text-emerald-300">💡 {t('repertoire.hint')}</p>
-      </div>
+    <div className="space-y-4">
+      <ListHeader
+        title={t('library.tilePieces')}
+        description={t('repertoire.hint')}
+        createLabel={t('library.addPiece')}
+        onCreate={() => setEditingPiece({})}
+        accent="emerald"
+      />
 
-      <div className="flex gap-2 overflow-x-auto pb-2">
-        {['all', ...PIECE_STATUSES].map(status => (
-          <button
-            key={status}
-            onClick={() => setFilter(status)}
-            aria-pressed={filter === status}
-            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
-              filter === status
-                ? 'bg-purple-600 text-white'
-                : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600'
-            }`}
-          >
-            {status === 'all' ? t('categories.all') : `${t(`repertoire.status.${status}`)} (${countOf(status)})`}
-          </button>
-        ))}
-      </div>
+      {pieces.length >= SEARCH_MIN_ITEMS && <SearchField value={query} onChange={setQuery} />}
+      {pieces.length > 0 && (
+        <FilterChips
+          label={t('repertoire.statusLabel')}
+          value={filter}
+          onChange={setFilter}
+          options={['all', ...PIECE_STATUSES].map(status => ({
+            value: status,
+            label: status === 'all' ? t('categories.all') : `${t(`repertoire.status.${status}`)} (${countOf(status)})`,
+          }))}
+        />
+      )}
 
-      <div className="space-y-3">
-        {visible.length === 0 ? (
-          <div className="text-center py-8">
-            <Music2 aria-hidden="true" className="w-12 h-12 text-gray-300 dark:text-gray-500 mx-auto mb-3" />
-            <p className="text-gray-500 dark:text-gray-400 font-medium">{t('repertoire.empty')}</p>
-          </div>
-        ) : visible.map(piece => (
-          <button
-            key={piece.id}
-            onClick={() => setSelectedPieceId(piece.id)}
-            className="w-full text-left bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-md hover:shadow-lg transition-shadow"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h3 className="font-bold text-gray-900 dark:text-gray-100 truncate">{piece.title}</h3>
-                {piece.artist && <p className="text-sm text-gray-500 dark:text-gray-400 truncate">{piece.artist}</p>}
-              </div>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                {piece.reminder && (
-                  <Bell
-                    aria-label={t('repertoire.reminderOn')}
-                    className={`w-4 h-4 ${isPieceDue(piece) ? 'text-orange-500' : 'text-gray-400'}`}
-                  />
-                )}
-                <span className={`text-xs px-2 py-1 rounded-full font-medium ${PIECE_STATUS_BADGE[piece.status]}`}>
-                  {t(`repertoire.status.${piece.status}`)}
+      {visible.length === 0 ? (
+        <EmptyState
+          icon={<Music2 aria-hidden="true" className="w-8 h-8" />}
+          text={pieces.length === 0 ? t('repertoire.empty') : t('library.noResults')}
+        />
+      ) : (
+        <ul className="space-y-3">
+          {visible.map(piece => (
+            <li key={piece.id}>
+              <button
+                type="button"
+                onClick={() => setSelectedPieceId(piece.id)}
+                className="w-full text-left bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-md hover:shadow-lg transition-shadow flex items-center gap-3"
+              >
+                <span className="flex-1 min-w-0">
+                  <span className="flex items-start justify-between gap-3">
+                    <span className="min-w-0">
+                      <span className="block font-bold text-gray-900 dark:text-gray-100 truncate">{piece.title}</span>
+                      {piece.artist && <span className="block text-sm text-gray-500 dark:text-gray-400 truncate">{piece.artist}</span>}
+                    </span>
+                    <span className="flex items-center gap-2 flex-shrink-0">
+                      {piece.reminder && (
+                        <Bell
+                          aria-label={t('repertoire.reminderOn')}
+                          className={`w-4 h-4 ${isPieceDue(piece) ? 'text-orange-500' : 'text-gray-400'}`}
+                        />
+                      )}
+                      <span className={`text-xs px-2 py-1 rounded-full font-medium ${PIECE_STATUS_BADGE[piece.status]}`}>
+                        {t(`repertoire.status.${piece.status}`)}
+                      </span>
+                    </span>
+                  </span>
+                  {isPieceDue(piece) && (
+                    <span className="block text-xs font-medium text-orange-600 dark:text-orange-400 mt-2">{t('repertoire.dueToday')}</span>
+                  )}
                 </span>
-              </div>
-            </div>
-            {isPieceDue(piece) && (
-              <p className="text-xs font-medium text-orange-600 dark:text-orange-400 mt-2">{t('repertoire.dueToday')}</p>
-            )}
-          </button>
-        ))}
-      </div>
-    </>
+                <ChevronRight aria-hidden="true" className="w-5 h-5 text-gray-400 flex-shrink-0" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 };
 

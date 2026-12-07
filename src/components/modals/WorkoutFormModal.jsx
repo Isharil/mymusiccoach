@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Archive } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { EXERCISE_CATEGORIES } from '../../constants/appData';
 import { useApp } from '../../context/AppContext';
 import { useBackHandler } from '../../hooks/useBackHandler';
@@ -295,13 +295,13 @@ const WorkoutFormModal = () => {
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                // Archive (réversible) plutôt que suppression définitive
+                // Corbeille (réversible) plutôt que suppression définitive
                 deleteWorkout(editingWorkout.id);
               }}
               className="w-full bg-orange-50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 py-3 rounded-xl font-medium border-2 border-orange-200 dark:border-orange-700 flex items-center justify-center gap-2"
             >
-              <Archive aria-hidden="true" className="w-4 h-4" />
-              {t('home.archiveAction')}
+              <Trash2 aria-hidden="true" className="w-4 h-4" />
+              {t('library.moveToTrash')}
             </button>
           )}
         </div>

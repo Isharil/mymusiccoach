@@ -22,6 +22,11 @@ main.jsx → App.jsx → MyMusicCoach.jsx
 - **`components/pages/`** (un onglet ou la session en cours) et **`components/modals/`**
   (une fenêtre par fichier) n'ont pas d'état propre important : ils affichent le contexte et
   appellent ses actions.
+- **Bibliothèque** : `librarySubTab` vaut `'hub'` (les trois tuiles, `library/LibraryHub.jsx`),
+  `'exercises'`, `'pieces'`, `'sessions'` ou `'trash'`. Revenir sur l'onglet ramène au hub, et le
+  retour d'Android remonte d'une liste au hub. Les éléments communs des listes (en-tête avec retour
+  et bouton de création, recherche, filtres, lien vers la corbeille) sont dans `library/ListLayout.jsx` ;
+  la recherche ignore majuscules et accents (`utils/search.js`).
 - **`hooks/`** regroupe la logique avec effets (stockage, chrono, notifications...) ;
   **`utils/`** les fonctions pures, testables sans navigateur ; **`constants/appData.js`** les
   données de référence (valeurs par défaut, catégories, badges).

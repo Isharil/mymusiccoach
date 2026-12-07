@@ -3,7 +3,7 @@ import { useApp } from '../context/AppContext';
 
 const BottomNav = () => {
   const {
-    activeTab, setActiveTab, setActiveWorkout, setSelectedExercise, t
+    activeTab, setActiveTab, setActiveWorkout, setLibrarySubTab, setSelectedExercise, t
   } = useApp();
 
   return (
@@ -20,7 +20,7 @@ const BottomNav = () => {
         <span className="text-xs font-medium">{t('nav.home')}</span>
       </button>
       <button
-        onClick={() => { setActiveTab('library'); setActiveWorkout(null); setSelectedExercise(null); }}
+        onClick={() => { setActiveTab('library'); setLibrarySubTab('hub'); setActiveWorkout(null); setSelectedExercise(null); }}
         aria-current={activeTab === 'library' ? 'page' : undefined}
         className={`flex flex-col items-center gap-1 transition-colors ${
           activeTab === 'library' ? 'text-purple-600 dark:text-purple-400' : 'text-gray-400 dark:text-gray-500'

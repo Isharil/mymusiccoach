@@ -6,24 +6,28 @@ Application mobile et web pour accompagner les musiciens dans leur pratique quot
 
 ### Sessions d'entraînement
 - **Calendrier** : une semaine type qui se répète, des jours modifiables un par un, la semaine en cours sur l'accueil et le mois entier d'un geste, avec les jours pratiqués
-- **Session du jour** : Vue rapide de la session programmée
+- **Accueil en 4 blocs** : « Aujourd'hui » (sessions prévues, morceaux à travailler, noter ce qu'on a joué), le planning, les outils et la progression de la semaine
 - **Pratique libre** : Démarrez n'importe quelle session depuis la bibliothèque, ou notez une pratique hors planning (morceau, impro, jam...)
 - **Temps de pratique** : Durée mesurée et modifiable à la fin de chaque session
 - **Suivi de progression** : Marquez les exercices comme complétés ou sautés
 - **Chronomètre intégré** : Timer par exercice avec Wake Lock (continue même si l'écran s'éteint)
 - **Pause/Reprise** : Mettez le chronomètre en pause à tout moment
 
-### Bibliothèque d'exercices
+### Bibliothèque
+- **Trois tuiles** : Mes exercices, Mes morceaux, Mes sessions, avec un rappel « Comment ça marche ? »
+- **Listes simples** : un grand bouton pour créer, la recherche dès 6 éléments, des filtres qui passent à la ligne, les actions secondaires dans un menu ⋯
+- **Corbeille** : les exercices et sessions supprimés se restaurent depuis la corbeille
+
+### Exercices
 - **Création d'exercices personnalisés** : Nom, durée, séries, difficulté, catégorie
 - **Catégories** : Technique, Gammes, Rythme, Théorie, Morceaux, Improvisation
 - **Niveaux de difficulté** : Débutant, Intermédiaire, Avancé
 - **Pièces jointes** : vidéo YouTube intégrée, ou fichier (PDF, image, Guitar Pro, MusicXML, audio) ; les PDF s'affichent dans l'app, avec zoom
 - **Suivi du tempo** : Enregistrez votre progression de tempo par exercice
 - **Tempo cible** : Progression vers un tempo objectif, avec un tempo suggéré (+5 BPM quand les deux dernières séances sont au point)
-- **Corbeille** : Récupérez les exercices supprimés
 
 ### Répertoire de morceaux
-- **Bibliothèque > Répertoire** : morceaux à apprendre, en cours ou maîtrisés
+- **Bibliothèque > Mes morceaux** : morceaux à apprendre, en cours ou maîtrisés
 - **Fiche par morceau** : artiste, partition ou tablature jointe (PDF, image, Guitar Pro, MusicXML), enregistrement audio, lien, tempo cible, notes
 - **Jouer avec le morceau** : enregistrement audio (MP3, M4A, WAV, OGG…) ou vidéo YouTube, avec ralenti (50 à 100 %, sans changer la hauteur pour l'audio) et boucle A-B sur un passage
 - **« Je l'ai travaillé »** : la séance compte pour la série et le temps de pratique ; temps total par morceau
@@ -144,6 +148,7 @@ src/
 │   └── AppContext.js       # Contexte partagé avec les pages et fenêtres (useApp)
 ├── components/
 │   ├── pages/              # Accueil, Bibliothèque, Stats, Réglages, Session en cours
+│   ├── library/            # Hub à tuiles, listes d'exercices, de morceaux, de sessions, corbeille
 │   ├── modals/             # Fenêtres : exercice, session, planning, rapport, import...
 │   ├── BottomNav.jsx, Onboarding.jsx, Toasts.jsx
 │   └── Metronome.jsx       # Composant métronome

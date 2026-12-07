@@ -86,7 +86,8 @@ const MyMusicCoach = () => {
   const [showSchedule, setShowSchedule] = useState(false);
   const [sessionHistory, setSessionHistory, sessionHistoryLoading] = useIndexedDB('mmc_sessionHistory', []);
   const [libraryFilter, setLibraryFilter] = useState('Tous');
-  const [librarySubTab, setLibrarySubTab] = useState('exercises');
+  // Écran de la bibliothèque : 'hub' (les trois tuiles), 'exercises', 'pieces', 'sessions' ou 'trash'
+  const [librarySubTab, setLibrarySubTab] = useState('hub');
   const [showCreateExercise, setShowCreateExercise] = useState(false);
   const [showCreateWorkout, setShowCreateWorkout] = useState(false);
   const [editingWorkout, setEditingWorkout] = useState(null);
@@ -108,13 +109,11 @@ const MyMusicCoach = () => {
 
   const [uploadedFile, setUploadedFile] = useState(null);
   const [deletedExercises, setDeletedExercises, deletedExercisesLoading] = useIndexedDB('mmc_deletedExercises', []);
-  const [showTrash, setShowTrash] = useState(false);
   const [showAllHistory, setShowAllHistory] = useState(false);
   const [calendarYear, setCalendarYear] = useState(() => new Date().getFullYear());
   const [calendarMonth, setCalendarMonth] = useState(() => new Date().getMonth());
   const [onboardingStep, setOnboardingStep] = useState(0);
   const [archivedWorkouts, setArchivedWorkouts, archivedWorkoutsLoading] = useIndexedDB('mmc_archivedWorkouts', []);
-  const [showArchive, setShowArchive] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [showMetronome, setShowMetronome] = useState(false);
   const [showAllBadges, setShowAllBadges] = useState(false);
@@ -979,11 +978,11 @@ const MyMusicCoach = () => {
     setEditingSession, setEditingSessionProgress, setEditingWorkout, setExerciseNotes, setExercises,
     setExportModalData, setLibraryFilter, setLibrarySubTab, setMetronomeTempo, setNewExerciseType,
     setOnboardingStep, setSelectedExercise, setSettings, setShowAllBadges, setShowAllHistory,
-    setShowArchive, setShowCreateExercise, setShowCreateWorkout, setShowExerciseMenu,
+    setShowCreateExercise, setShowCreateWorkout, setShowExerciseMenu,
     setShowExportModal, setShowImportModal, setShowMetronome, setShowPrivacyPolicy, setShowSchedule,
-    setShowTrash, setTimerFinished, setToasts, setUploadedFile,
-    setWorkoutProgress, setWorkouts, settings, shareFile, showAllHistory, showArchive,
-    showExerciseMenu, showToast, showTrash, startEditSession, startTimer, startWorkout, stats,
+    setTimerFinished, setToasts, setUploadedFile,
+    setWorkoutProgress, setWorkouts, settings, shareFile, showAllHistory,
+    showExerciseMenu, showToast, startEditSession, startTimer, startWorkout, stats,
     stopTimer, t, timerActive, timerFinished, timerPaused, timerSeconds, toasts, translateCategory,
     translateDifficulty, updateExercise, updateSession, uploadedFile, workoutName,
     workoutProgress, workouts,

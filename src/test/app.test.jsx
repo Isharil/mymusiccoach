@@ -122,6 +122,8 @@ describe('MyMusicCoach', () => {
     expect(screen.getByText('Beginner routine')).toBeTruthy();
 
     await user.click(nav('Library'));
+    expect(screen.getByRole('heading', { name: 'Library' })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: /^My exercises/ }));
     expect(await screen.findByText('Technical warm-up')).toBeTruthy();
 
     await user.click(nav('Stats'));
@@ -206,6 +208,7 @@ describe('MyMusicCoach', () => {
 
     // Nouvel exercice
     await user.click(nav('Library'));
+    await user.click(screen.getByRole('button', { name: /^My exercises/ }));
     await user.click(screen.getByRole('button', { name: 'Create an exercise' }));
     await user.type(field('name'), 'Major scales');
     await user.type(field('duration'), '10');
@@ -219,7 +222,8 @@ describe('MyMusicCoach', () => {
     expect(exercises[2]).toMatchObject({ id: 3, name: 'Major scales', duration: '10 min', sets: '5 séries' });
 
     // Nouvelle session contenant cet exercice
-    await user.click(screen.getByRole('button', { name: 'Sessions' }));
+    await user.click(screen.getByRole('button', { name: 'Back to the library' }));
+    await user.click(screen.getByRole('button', { name: /^My sessions/ }));
     await user.click(screen.getByRole('button', { name: 'Create a session' }));
     await user.type(field('name'), 'My routine');
     await user.type(field('duration'), '20 min');
@@ -248,6 +252,7 @@ describe('MyMusicCoach', () => {
     const { user, container } = await startApp();
 
     await user.click(nav('Library'));
+    await user.click(screen.getByRole('button', { name: /^My exercises/ }));
     expect(screen.getByText(/60 → 100 BPM/)).toBeTruthy();
     await user.click(screen.getByText('Arpeggios'));
 
@@ -270,7 +275,7 @@ describe('MyMusicCoach', () => {
     const { user } = await startApp();
 
     await user.click(nav('Library'));
-    await user.click(screen.getByRole('button', { name: 'Sessions' }));
+    await user.click(screen.getByRole('button', { name: /^My sessions/ }));
     await user.click(screen.getByRole('button', { name: 'Start session Blues improvisation' }));
 
     expect(screen.getByRole('heading', { name: 'Blues improvisation' })).toBeTruthy();
@@ -284,7 +289,7 @@ describe('MyMusicCoach', () => {
     ]);
     const { user } = await startApp();
 
-    await user.click(screen.getByRole('button', { name: /^Free practice/ }));
+    await user.click(screen.getByRole('button', { name: /^Log what I played/ }));
     const dialog = screen.getByRole('dialog', { name: 'Free practice' });
     await user.type(within(dialog).getByLabelText('Title (optional)'), 'Jam with friends');
     const date = within(dialog).getByLabelText('Date');
@@ -453,7 +458,7 @@ describe('MyMusicCoach', () => {
   describe('répertoire de morceaux', () => {
     const openPieces = async (user) => {
       await user.click(nav('Library'));
-      await user.click(screen.getByRole('button', { name: 'Repertoire' }));
+      await user.click(screen.getByRole('button', { name: /^My pieces/ }));
     };
 
     it('ajoute un morceau avec sa partition, puis note une séance de travail', async () => {
@@ -461,7 +466,7 @@ describe('MyMusicCoach', () => {
       await openPieces(user);
       expect(screen.getByText(/No pieces yet/)).toBeTruthy();
 
-      await user.click(screen.getByRole('button', { name: 'New piece' }));
+      await user.click(screen.getByRole('button', { name: 'Add a piece' }));
       const form = screen.getByRole('dialog', { name: 'New piece' });
       await user.type(within(form).getByLabelText(/Title/), 'Asturias');
       await user.type(within(form).getByLabelText('Artist or composer'), 'Isaac Albéniz');
@@ -519,7 +524,7 @@ describe('MyMusicCoach', () => {
       ]);
       const { user } = await startApp();
 
-      expect(screen.getByRole('heading', { name: /Piece to practice/ })).toBeTruthy();
+      expect(within(screen.getByRole('region', { name: /^Today/ })).getByRole('button', { name: /Reviewed piece/ })).toBeTruthy();
       expect(screen.queryByText('No reminder')).toBeNull();
       await user.click(screen.getByRole('button', { name: /Reviewed piece/ }));
 
@@ -531,7 +536,7 @@ describe('MyMusicCoach', () => {
       // Plus rien à réviser : la carte disparaît de l'accueil
       await user.click(within(screen.getByRole('dialog', { name: 'Reviewed piece' })).getByRole('button', { name: 'Close' }));
       await user.click(nav('Home'));
-      expect(screen.queryByRole('heading', { name: /Piece to practice/ })).toBeNull();
+      expect(screen.queryByRole('button', { name: /Reviewed piece/ })).toBeNull();
     });
   });
 
@@ -566,7 +571,7 @@ describe('MyMusicCoach', () => {
     const row = (name) => screen.getByRole('checkbox', { name: new RegExp(name) }).closest('label');
 
     await user.click(nav('Library'));
-    await user.click(screen.getByRole('button', { name: 'Sessions' }));
+    await user.click(screen.getByRole('button', { name: /^My sessions/ }));
     await user.click(screen.getByRole('button', { name: 'Create a session' }));
     await user.type(field('name'), 'Filtered routine');
     await user.type(field('duration'), '20 min');
@@ -604,7 +609,7 @@ describe('MyMusicCoach', () => {
 
     // Nouvelle session : un exercice et le morceau
     await user.click(nav('Library'));
-    await user.click(screen.getByRole('button', { name: 'Sessions' }));
+    await user.click(screen.getByRole('button', { name: /^My sessions/ }));
     await user.click(screen.getByRole('button', { name: 'Create a session' }));
     await user.type(field('name'), 'Piece routine');
     await user.type(field('duration'), '20 min');
@@ -649,7 +654,7 @@ describe('MyMusicCoach', () => {
 
     // Fiche du morceau : sa part de la session (exercice 5 min, morceau compté 10 min -> 20 min sur 30)
     await user.click(nav('Library'));
-    await user.click(screen.getByRole('button', { name: 'Repertoire' }));
+    await user.click(screen.getByRole('button', { name: /^My pieces/ }));
     await user.click(screen.getByRole('button', { name: /Romance/ }));
     expect(within(screen.getByRole('dialog', { name: 'Romance' })).getByText('20 min')).toBeTruthy();
     await user.click(within(screen.getByRole('dialog', { name: 'Romance' })).getByRole('button', { name: 'Close' }));
@@ -666,7 +671,7 @@ describe('MyMusicCoach', () => {
 
     // Morceau supprimé du répertoire : retiré de la session
     await user.click(nav('Library'));
-    await user.click(screen.getByRole('button', { name: 'Repertoire' }));
+    await user.click(screen.getByRole('button', { name: /^My pieces/ }));
     await user.click(screen.getByRole('button', { name: /Romance/ }));
     await user.click(within(screen.getByRole('dialog', { name: 'Romance' })).getByRole('button', { name: 'Delete' }));
     await stored('mmc_workouts', (list) => list?.find(w => w.name === 'Piece routine')?.pieces.length === 0);
@@ -695,8 +700,8 @@ describe('MyMusicCoach', () => {
     try {
       const { user } = await startApp();
       await user.click(nav('Library'));
-      await user.click(screen.getByRole('button', { name: 'Repertoire' }));
-      await user.click(screen.getByRole('button', { name: 'New piece' }));
+      await user.click(screen.getByRole('button', { name: /^My pieces/ }));
+      await user.click(screen.getByRole('button', { name: 'Add a piece' }));
       const form = screen.getByRole('dialog', { name: 'New piece' });
       await user.type(within(form).getByLabelText(/Title/), 'Blackbird');
 
@@ -754,14 +759,14 @@ describe('MyMusicCoach', () => {
 
     // Formulaire de morceau fermé par le retour, sans rien enregistrer
     await user.click(nav('Library'));
-    await user.click(screen.getByRole('button', { name: 'Repertoire' }));
-    await user.click(screen.getByRole('button', { name: 'New piece' }));
+    await user.click(screen.getByRole('button', { name: /^My pieces/ }));
+    await user.click(screen.getByRole('button', { name: 'Add a piece' }));
     expect(screen.getByRole('dialog', { name: 'New piece' })).toBeTruthy();
     await back();
     expect(screen.queryByRole('dialog', { name: 'New piece' })).toBeNull();
 
     // Fiche d'un morceau, puis lecteur ouvert depuis la fiche : le lecteur se ferme d'abord
-    await user.click(screen.getByRole('button', { name: 'New piece' }));
+    await user.click(screen.getByRole('button', { name: 'Add a piece' }));
     const form = screen.getByRole('dialog', { name: 'New piece' });
     await user.type(within(form).getByLabelText(/Title/), 'Back song');
     await user.upload(within(form).getByLabelText('Score or tab'), new File([new Uint8Array([1])], 'song.gp5', { type: 'application/octet-stream' }));
@@ -777,6 +782,10 @@ describe('MyMusicCoach', () => {
     expect(screen.getByRole('dialog', { name: 'Back song' })).toBeTruthy();
     await back();
     expect(screen.queryByRole('dialog', { name: 'Back song' })).toBeNull();
+
+    // Depuis la liste des morceaux, le retour ramène au hub de la bibliothèque
+    await back();
+    expect(screen.getByRole('heading', { name: 'How does it work?' })).toBeTruthy();
 
     // Plus aucune fenêtre : le retour est laissé à l'app (accueil, puis arrière-plan)
     expect(handleBackButton()).toBe(false);
@@ -843,7 +852,7 @@ describe('MyMusicCoach', () => {
       ]);
       const { user } = await startApp();
       await user.click(nav('Library'));
-      await user.click(screen.getByRole('button', { name: 'Repertoire' }));
+      await user.click(screen.getByRole('button', { name: /^My pieces/ }));
 
       await user.click(screen.getByText('Paper'));
       expect(await screen.findByRole('link', { name: 'Download PDF' })).toBeTruthy();
@@ -876,7 +885,7 @@ describe('MyMusicCoach', () => {
       await set('mmc_pieces', [{ id: 1, title: 'Etude', status: 'learning', attachment: { id: 'mxl', name: 'etude.mxl' }, tempoHistory: [] }]);
       const { user } = await startApp();
       await user.click(nav('Library'));
-      await user.click(screen.getByRole('button', { name: 'Repertoire' }));
+      await user.click(screen.getByRole('button', { name: /^My pieces/ }));
       await user.click(screen.getByText('Etude'));
 
       expect(await screen.findByRole('link', { name: 'Download score' })).toBeTruthy();
@@ -895,7 +904,7 @@ describe('MyMusicCoach', () => {
       await set('mmc_pieces', [{ id: 1, title: 'Asturias', status: 'learning', attachment: { id: 'pdf', name: 'asturias.pdf' }, tempoHistory: [] }]);
       const { user } = await startApp();
       await user.click(nav('Library'));
-      await user.click(screen.getByRole('button', { name: 'Repertoire' }));
+      await user.click(screen.getByRole('button', { name: /^My pieces/ }));
       await user.click(screen.getByText('Asturias'));
 
       // Le téléchargement reste proposé, la tablature non
@@ -931,7 +940,7 @@ describe('MyMusicCoach', () => {
       await set('mmc_pieces', [{ id: 1, title: 'Broken', status: 'learning', attachment: { id: 'pdf', name: 'broken.pdf' }, tempoHistory: [] }]);
       const { user } = await startApp();
       await user.click(nav('Library'));
-      await user.click(screen.getByRole('button', { name: 'Repertoire' }));
+      await user.click(screen.getByRole('button', { name: /^My pieces/ }));
       await user.click(screen.getByText('Broken'));
       await user.click(await screen.findByRole('button', { name: 'View PDF' }));
       expect((await screen.findByRole('alert')).textContent).toMatch(/Can't open this PDF/);
@@ -942,14 +951,15 @@ describe('MyMusicCoach', () => {
     const { user } = await startApp();
 
     await user.click(nav('Library'));
+    await user.click(screen.getByRole('button', { name: /^My exercises/ }));
     await user.click(await screen.findByText('Rhythm exercise'));
     await user.click(screen.getByRole('button', { name: 'More options' }));
     await user.click(screen.getByRole('button', { name: 'Delete exercise' }));
     expect(screen.queryByText('Rhythm exercise')).toBeNull();
 
-    await user.click(screen.getByRole('button', { name: 'Trash' }));
+    await user.click(screen.getByRole('button', { name: 'Trash (1)' }));
     expect(screen.getByText('Rhythm exercise')).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: /Restore/ }));
+    await user.click(screen.getByRole('button', { name: 'Restore : Rhythm exercise' }));
     await stored('mmc_deletedExercises', (list) => list?.length === 0);
     await stored('mmc_exercises', (list) => list?.length === 2);
   });
@@ -958,14 +968,16 @@ describe('MyMusicCoach', () => {
     const { user } = await startApp();
 
     await user.click(nav('Library'));
-    await user.click(screen.getByRole('button', { name: 'Sessions' }));
-    const card = (await screen.findByText('Beginner routine')).closest('.rounded-xl');
-    await user.click(within(card).getByRole('button', { name: 'Archive' }));
+    await user.click(screen.getByRole('button', { name: /^My sessions/ }));
+    await user.click(await screen.findByRole('button', { name: 'More options: Beginner routine' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Move to trash' }));
+    expect(screen.getByText('"Beginner routine" is in the trash.')).toBeTruthy();
     await stored('mmc_archivedWorkouts', (list) => list?.length === 1);
 
     // Plus de session aujourd'hui : on ouvre la journée depuis l'accueil, sans « session supprimée »
     await user.click(nav('Home'));
-    await user.click(screen.getByRole('button', { name: 'View schedule' }));
+    expect(screen.getByText('Nothing planned today.')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Monday, October 12' }));
     const day = screen.getByRole('dialog', { name: 'Monday, October 12' });
     expect(within(day).getByText('Nothing planned that day.')).toBeTruthy();
     expect(within(day).queryByText(/Beginner routine/)).toBeNull();
@@ -1041,7 +1053,7 @@ describe('MyMusicCoach', () => {
       const restDay = await stored('mmc_weeklySchedule', (s) => s?.overrides?.['2026-10-12']?.length === 0);
       expect(restDay.week.lundi).toEqual([1]);
       await user.click(screen.getByRole('button', { name: 'Close' }));
-      expect(screen.getByText('No scheduled session')).toBeTruthy();
+      expect(screen.getByText('Nothing planned today.')).toBeTruthy();
     });
 
     it("convertit l'ancien planning sur 4 semaines : la semaine en cours devient la semaine type", async () => {
@@ -1066,7 +1078,7 @@ describe('MyMusicCoach', () => {
     const { user } = await startApp();
 
     await user.click(nav('Library'));
-    await user.click(screen.getByRole('button', { name: 'Sessions' }));
+    await user.click(screen.getByRole('button', { name: /^My sessions/ }));
     await user.click(screen.getByRole('button', { name: 'Import session' }));
     const input = screen.getByRole('dialog').querySelector('input[type="file"]');
 
@@ -1133,6 +1145,7 @@ describe('MyMusicCoach', () => {
 
     // Création d'un exercice avec un PDF
     await user.click(nav('Library'));
+    await user.click(screen.getByRole('button', { name: /^My exercises/ }));
     await user.click(screen.getByRole('button', { name: 'Create an exercise' }));
     await user.type(field('name'), 'Sight reading');
     await user.type(field('duration'), '10');
@@ -1156,7 +1169,8 @@ describe('MyMusicCoach', () => {
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '← Back' }));
 
     // Une session contenant cet exercice est partagée avec le fichier
-    await user.click(screen.getByRole('button', { name: 'Sessions' }));
+    await user.click(screen.getByRole('button', { name: 'Back to the library' }));
+    await user.click(screen.getByRole('button', { name: /^My sessions/ }));
     await user.click(screen.getByRole('button', { name: 'Create a session' }));
     await user.type(field('name'), 'Reading');
     await user.type(field('duration'), '10 min');
@@ -1166,8 +1180,8 @@ describe('MyMusicCoach', () => {
 
     let downloadedHref = null;
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () { downloadedHref = this.href; });
-    const card = (await screen.findByText('Reading')).closest('.rounded-xl');
-    await user.click(within(card).getByRole('button', { name: 'Export' }));
+    await user.click(await screen.findByRole('button', { name: 'More options: Reading' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Share' }));
     await waitFor(() => expect(downloadedHref).not.toBeNull());
     const shared = JSON.parse(decodeURIComponent(downloadedHref.split(',').slice(1).join(',')));
     expect(shared.exercises[0]).toMatchObject({ name: 'Sight reading', fileData: { name: 'etude.pdf' } });
@@ -1243,5 +1257,112 @@ describe('MyMusicCoach', () => {
     await user.click(nav('Settings'));
     await user.click(screen.getByRole('button', { name: /Privacy Policy/ }));
     expect(screen.getByText('1. Data collection')).toBeTruthy();
+  });
+  describe('bibliothèque en tuiles', () => {
+    it('présente les trois tuiles avec leur nombre, explique le fonctionnement et revient au hub', async () => {
+      const { user } = await startApp();
+      await user.click(nav('Library'));
+
+      expect(screen.getByRole('button', { name: /^My exercises/ }).textContent).toContain('2');
+      expect(screen.getByRole('button', { name: /^My sessions/ }).textContent).toContain('2');
+      expect(screen.getByRole('heading', { name: 'How does it work?' })).toBeTruthy();
+
+      await user.click(screen.getByRole('button', { name: /^My sessions/ }));
+      expect(screen.getByText(/A session is several exercises and pieces/)).toBeTruthy();
+      // Peu d'éléments : pas de champ de recherche
+      expect(screen.queryByRole('searchbox')).toBeNull();
+      await user.click(screen.getByRole('button', { name: 'Back to the library' }));
+      expect(screen.getByRole('heading', { name: 'How does it work?' })).toBeTruthy();
+
+      // Revenir sur l'onglet Bibliothèque ramène toujours au hub
+      await user.click(screen.getByRole('button', { name: /^My pieces/ }));
+      await user.click(nav('Home'));
+      await user.click(nav('Library'));
+      expect(screen.getByRole('heading', { name: 'How does it work?' })).toBeTruthy();
+    });
+
+    it('cherche un exercice sans tenir compte des accents, puis filtre par catégorie', async () => {
+      const names = ['Gammes majeures', 'Arpèges', 'Accords barrés', 'Lecture', 'Métronome lent', 'Picking'];
+      await set('mmc_exercises', names.map((name, i) => ({
+        id: i + 1, name, duration: '5 min', sets: '1 série', type: 'none', difficulty: 'Débutant',
+        category: i < 3 ? 'Technique' : 'Rythme', description: '', tempoHistory: [],
+      })));
+      const { user } = await startApp();
+      await user.click(nav('Library'));
+      await user.click(screen.getByRole('button', { name: /^My exercises/ }));
+
+      await user.type(screen.getByRole('searchbox'), 'arpege');
+      expect(screen.getByText('Arpèges')).toBeTruthy();
+      expect(screen.queryByText('Lecture')).toBeNull();
+      await user.clear(screen.getByRole('searchbox'));
+      await user.type(screen.getByRole('searchbox'), 'zzz');
+      expect(screen.getByText('Nothing matches your search.')).toBeTruthy();
+      await user.clear(screen.getByRole('searchbox'));
+
+      const filters = screen.getByRole('group', { name: /Filter/ });
+      await user.click(within(filters).getByRole('button', { name: 'Rhythm' }));
+      expect(screen.getByText('Picking')).toBeTruthy();
+      expect(screen.queryByText('Arpèges')).toBeNull();
+    });
+
+    it('met une session à la corbeille depuis le menu ⋯, puis la restaure', async () => {
+      const { user } = await startApp();
+      await user.click(nav('Library'));
+      await user.click(screen.getByRole('button', { name: /^My sessions/ }));
+
+      // Le menu se ferme avec Échap
+      await user.click(screen.getByRole('button', { name: 'More options: Blues improvisation' }));
+      expect(screen.getByRole('menu')).toBeTruthy();
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('menu')).toBeNull();
+
+      await user.click(screen.getByRole('button', { name: 'More options: Blues improvisation' }));
+      await user.click(screen.getByRole('menuitem', { name: 'Move to trash' }));
+      await stored('mmc_archivedWorkouts', (list) => list?.length === 1);
+      expect(screen.queryByRole('button', { name: 'Start session Blues improvisation' })).toBeNull();
+
+      await user.click(screen.getByRole('button', { name: 'Trash (1)' }));
+      await user.click(screen.getByRole('button', { name: 'Restore : Blues improvisation' }));
+      await stored('mmc_archivedWorkouts', (list) => list?.length === 0);
+      await stored('mmc_workouts', (list) => list?.length === 2);
+    });
+
+    it('déplie le contenu d\'une session', async () => {
+      const { user } = await startApp();
+      await user.click(nav('Library'));
+      await user.click(screen.getByRole('button', { name: /^My sessions/ }));
+
+      const toggle = screen.getAllByRole('button', { name: /What's inside/ })[0];
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+      await user.click(toggle);
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
+      expect(screen.getByText('Technical warm-up')).toBeTruthy();
+    });
+  });
+
+  describe("accueil", () => {
+    it("propose de choisir une session quand rien n'est prévu aujourd'hui", async () => {
+      await set('mmc_weeklySchedule', { week: { lundi: [], mardi: [], mercredi: [], jeudi: [], vendredi: [], samedi: [], dimanche: [] }, overrides: {} });
+      const { user } = await startApp();
+
+      const today = screen.getByRole('region', { name: /^Today/ });
+      expect(within(today).getByText('Nothing planned today.')).toBeTruthy();
+      await user.click(within(today).getByRole('button', { name: 'Choose a session' }));
+      expect(screen.getByRole('button', { name: 'Start session Beginner routine' })).toBeTruthy();
+    });
+
+    it('affiche la série de jours, les outils et la progression de la semaine', async () => {
+      await set('mmc_sessionHistory', [
+        { id: 1, date: '2026-10-10', workoutName: 'Jam', durationMinutes: 30, free: true, workoutId: null },
+        { id: 2, date: '2026-10-11', workoutName: 'Jam', durationMinutes: 15, free: true, workoutId: null },
+      ]);
+      const { user } = await startApp();
+
+      expect(screen.getByText('2 days in a row')).toBeTruthy();
+      expect(screen.getByRole('button', { name: /^Metronome/ })).toBeTruthy();
+      expect(screen.getByRole('button', { name: /^Tuner/ })).toBeTruthy();
+      await user.click(screen.getByRole('button', { name: /^My progress/ }));
+      expect(screen.getByRole('heading', { name: 'Statistics' })).toBeTruthy();
+    });
   });
 });
