@@ -3,6 +3,7 @@ import { X, Trash2 } from 'lucide-react';
 import { EXERCISE_CATEGORIES } from '../../constants/appData';
 import { useApp } from '../../context/AppContext';
 import { useBackHandler } from '../../hooks/useBackHandler';
+import { CENTERED_BOX_CLASS, CENTERED_OVERLAY_CLASS, CENTERED_OVERLAY_STYLE } from './modalLayout';
 import { toLocalDateStr } from '../../utils/practiceStats';
 import { parseMinutesInput } from '../../utils/practiceTime';
 import DurationField from '../DurationField';
@@ -37,10 +38,10 @@ const FreePracticeModal = () => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center">
+    <div className={CENTERED_OVERLAY_CLASS} style={CENTERED_OVERLAY_STYLE}>
       <form
         onSubmit={handleSubmit}
-        className="bg-white dark:bg-gray-800 rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto"
+        className={CENTERED_BOX_CLASS}
         role="dialog"
         aria-modal="true"
         aria-labelledby="free-practice-title"

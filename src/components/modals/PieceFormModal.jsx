@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, Trash2, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useBackHandler } from '../../hooks/useBackHandler';
+import { CENTERED_BOX_CLASS, CENTERED_OVERLAY_CLASS, CENTERED_OVERLAY_STYLE } from './modalLayout';
 import { PIECE_STATUSES } from '../../utils/repertoire';
 import { AUDIO_ACCEPT, isAudioFile, MAX_AUDIO_MB, MAX_AUDIO_SIZE } from '../../utils/media';
 import { pickerAccept, SCORE_ACCEPT } from '../../utils/tabFiles';
@@ -74,10 +75,10 @@ const PieceFormModal = () => {
   const audioName = audioFile?.name ?? (removeAudio ? null : editing?.audio?.name);
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center">
+    <div className={CENTERED_OVERLAY_CLASS} style={CENTERED_OVERLAY_STYLE}>
       <form
         onSubmit={handleSubmit}
-        className="bg-white dark:bg-gray-800 rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto"
+        className={CENTERED_BOX_CLASS}
         role="dialog"
         aria-modal="true"
         aria-labelledby="piece-form-title"

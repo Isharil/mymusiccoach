@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Bell, Edit2, ExternalLink, PenLine, Trash2, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useBackHandler } from '../../hooks/useBackHandler';
+import { CENTERED_BOX_CLASS, CENTERED_OVERLAY_CLASS, CENTERED_OVERLAY_STYLE } from './modalLayout';
 import { useAttachment } from '../../hooks/useAttachment';
 import AttachmentView from '../AttachmentView';
 import AudioPlayer from '../AudioPlayer';
@@ -41,9 +42,9 @@ const PieceDetailModal = () => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center" onClick={close}>
+    <div className={CENTERED_OVERLAY_CLASS} style={CENTERED_OVERLAY_STYLE} onClick={close}>
       <div
-        className="bg-white dark:bg-gray-800 rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto"
+        className={CENTERED_BOX_CLASS}
         role="dialog"
         aria-modal="true"
         aria-labelledby="piece-detail-title"
