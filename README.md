@@ -5,7 +5,7 @@ Application mobile et web pour accompagner les musiciens dans leur pratique quot
 ## Fonctionnalités
 
 ### Sessions d'entraînement
-- **Planning sur 4 semaines** : Organisez vos sessions sur un cycle de 4 semaines
+- **Calendrier** : une semaine type qui se répète, des jours modifiables un par un, la semaine en cours sur l'accueil et le mois entier d'un geste, avec les jours pratiqués
 - **Session du jour** : Vue rapide de la session programmée
 - **Pratique libre** : Démarrez n'importe quelle session depuis la bibliothèque, ou notez une pratique hors planning (morceau, impro, jam...)
 - **Temps de pratique** : Durée mesurée et modifiable à la fin de chaque session

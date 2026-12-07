@@ -10,7 +10,8 @@ import { useFileExport } from './hooks/useFileExport';
 import { useTimer } from './hooks/useTimer';
 import { handleBackButton, useBackHandler } from './hooks/useBackHandler';
 import { DEFAULT_SETTINGS, DEFAULT_EXERCISES, DEFAULT_WORKOUTS, DEFAULT_SCHEDULE } from './constants/appData';
-import { getCycleWeekNumber, getDayKey, getMondayOf, normalizeDate } from './utils/practiceStats';
+import { getDayKey, normalizeDate } from './utils/practiceStats';
+import { getScheduledWorkoutIds, isWeekSchedule, normalizeSchedule, removeWorkoutFromSchedule as withoutWorkout } from './utils/schedule';
 import { maxIdOf, normalizeExerciseFields } from './utils/exercises';
 import { changePieceStatus, PIECE_PROGRESS_PREFIX, recordPiecePractice } from './utils/repertoire';
 import { elapsedMinutes, formatMinutes, parseMinutesInput, plannedMinutes } from './utils/practiceTime';
@@ -50,6 +51,7 @@ import Onboarding from './components/Onboarding';
 const PRELOAD_DELAY_MS = 3000;
 const Metronome = lazyWithPreload(() => import('./components/Metronome'));
 const ScheduleModal = lazyWithPreload(() => import('./components/modals/ScheduleModal'));
+const DayPlanModal = lazyWithPreload(() => import('./components/modals/DayPlanModal'));
 const LibraryPage = lazyWithPreload(() => import('./components/pages/LibraryPage'));
 const StatsPage = lazyWithPreload(() => import('./components/pages/StatsPage'));
 const SettingsPage = lazyWithPreload(() => import('./components/pages/SettingsPage'));
@@ -145,7 +147,8 @@ const MyMusicCoach = () => {
   // Répertoire de morceaux (utils/repertoire.js)
   const [pieces, setPieces, piecesLoading] = useIndexedDB('mmc_pieces', []);
 
-  const [viewingWeek, setViewingWeek] = useState(1); // Pour le modal de planning
+  // Jour ouvert depuis le calendrier (Date), ou null
+  const [planDay, setPlanDay] = useState(null);
 
   // Vérifier si toutes les données sont chargées
   const isDataLoading = sessionHistoryLoading || settingsLoading ||
@@ -153,22 +156,18 @@ const MyMusicCoach = () => {
     workoutsLoading || weeklyScheduleLoading || activeWorkoutLoading ||
     workoutProgressLoading || currentTempoLoading || exerciseNotesLoading || piecesLoading;
 
-  // Migration weeklySchedule : ancien format (number|null) → nouveau format (array)
+  // Planning au format semaine type (utils/schedule.js). Un ancien cycle de 4 semaines (versions
+  // jusqu'à la 1.15, ou sauvegarde restaurée) est converti : la semaine du cycle en cours devient
+  // la semaine type, puis enregistrée sous ce format.
+  const scheduleOptions = { cycleStartDate: settings.cycleStartDate };
+  const schedule = normalizeSchedule(weeklySchedule, scheduleOptions);
   useEffect(() => {
-    if (weeklyScheduleLoading) return;
-    let needsMigration = false;
-    const migrated = {};
-    for (const weekKey of Object.keys(weeklySchedule)) {
-      migrated[weekKey] = {};
-      for (const day of Object.keys(weeklySchedule[weekKey])) {
-        const val = weeklySchedule[weekKey][day];
-        if (val === null) { migrated[weekKey][day] = []; needsMigration = true; }
-        else if (typeof val === 'number') { migrated[weekKey][day] = [val]; needsMigration = true; }
-        else { migrated[weekKey][day] = val; }
-      }
-    }
-    if (needsMigration) setWeeklySchedule(migrated);
-  }, [weeklyScheduleLoading, weeklySchedule, setWeeklySchedule]);
+    if (weeklyScheduleLoading || settingsLoading || isWeekSchedule(weeklySchedule)) return;
+    setWeeklySchedule(prev => normalizeSchedule(prev, { cycleStartDate: settings.cycleStartDate }));
+  }, [weeklyScheduleLoading, settingsLoading, weeklySchedule, setWeeklySchedule, settings.cycleStartDate]);
+
+  /** Modifie le planning : update reçoit le planning au format semaine type */
+  const updateSchedule = (update) => setWeeklySchedule(prev => update(normalizeSchedule(prev, scheduleOptions)));
 
   // Migration (une fois par lancement) : fichiers joints sortis des exercices (ancien champ fileData),
   // puis suppression des fichiers que plus aucun exercice ni morceau ne référence
@@ -224,12 +223,12 @@ const MyMusicCoach = () => {
 
   // Statistiques et badges
   const { stats, earnedBadges, nextBadge, getBadgeName, getBadgeDescription } = usePracticeStats({
-    sessionHistory, weeklySchedule, workouts, exercises, cycleStartDate: settings.cycleStartDate, t
+    sessionHistory, schedule, workouts, exercises, t
   });
 
   // Notifications locales (Android)
   const { isNativePlatform, notificationPermission, requestNotificationPermission, sendTestNotification, sendImmediateNotification } =
-    useNotifications({ settings, t, showToast, weeklySchedule, workouts, sessionHistory, workoutName });
+    useNotifications({ settings, t, showToast, schedule, workouts, sessionHistory, workoutName });
 
   // Version de l'app native installée (Android), pour vérifier que le code web embarqué est à jour
   const [nativeAppInfo, setNativeAppInfo] = useState(null);
@@ -333,17 +332,6 @@ const MyMusicCoach = () => {
   // Jour actuel, sous la forme des clés du planning ('lundi', 'mardi', ...)
   const getCurrentDay = () => getDayKey(new Date());
 
-  // Auto-initialisation du cycleStartDate au premier lancement : lundi de la semaine en cours
-  useEffect(() => {
-    if (settingsLoading || settings.cycleStartDate) return;
-    setSettings(prev => ({ ...prev, cycleStartDate: getMondayOf(new Date()) }));
-  }, [settingsLoading, settings.cycleStartDate, setSettings]);
-
-  // Semaine actuelle du cycle de 4 semaines (1-4)
-  const getCurrentWeekNumber = () => {
-    return getCycleWeekNumber(new Date(), settings.cycleStartDate || getMondayOf(new Date()));
-  };
-
   // Fonction pour obtenir la date d'aujourd'hui au format ISO (heure locale, pas UTC)
   const getTodayDate = () => {
     const now = new Date();
@@ -351,14 +339,9 @@ const MyMusicCoach = () => {
   };
 
   // Fonction pour obtenir les sessions du jour (tableau)
-  const getTodayWorkouts = () => {
-    const currentDay = getCurrentDay();
-    const currentWeek = getCurrentWeekNumber();
-    const weekKey = `semaine${currentWeek}`;
-    const workoutIds = weeklySchedule[weekKey]?.[currentDay] || [];
-    if (!Array.isArray(workoutIds)) return workoutIds ? [workouts.find(w => w.id === workoutIds)].filter(Boolean) : [];
-    return workoutIds.map(id => workouts.find(w => w.id === id)).filter(Boolean);
-  };
+  const getTodayWorkouts = () => getScheduledWorkoutIds(schedule, new Date())
+    .map(id => workouts.find(w => w.id === id))
+    .filter(Boolean);
 
   // Vérifier si une session spécifique est complétée aujourd'hui
   const isWorkoutCompletedToday = (workoutId) => {
@@ -736,7 +719,8 @@ const MyMusicCoach = () => {
   const getNextExerciseId = () => maxIdOf([...exercises, ...deletedExercises]) + 1;
   const getNextWorkoutId = () => maxIdOf([...workouts, ...archivedWorkouts]) + 1;
 
-  // Archive la session. Elle reste dans le planning pour retrouver sa place si on la restaure.
+  // Archive la session. Elle reste dans le planning (sans y être affichée) pour retrouver sa place
+  // si on la restaure.
   const deleteWorkout = (workoutId) => {
     const workoutToArchive = workouts.find(w => w.id === workoutId);
     if (workoutToArchive) {
@@ -749,18 +733,8 @@ const MyMusicCoach = () => {
     }
   };
 
-  // Retire une session de toutes les journées du planning
-  const removeWorkoutFromSchedule = (workoutId) => {
-    setWeeklySchedule(prev => Object.fromEntries(
-      Object.entries(prev).map(([weekKey, days]) => [
-        weekKey,
-        Object.fromEntries(Object.entries(days).map(([day, ids]) => [
-          day,
-          (Array.isArray(ids) ? ids : (ids ? [ids] : [])).filter(id => id !== workoutId)
-        ]))
-      ])
-    ));
-  };
+  // Retire une session de tout le planning (semaine type et jours modifiés)
+  const removeWorkoutFromSchedule = (workoutId) => updateSchedule(prev => withoutWorkout(prev, workoutId));
 
   const restoreWorkout = (workoutId) => {
     const workoutToRestore = archivedWorkouts.find(w => w.id === workoutId);
@@ -994,7 +968,7 @@ const MyMusicCoach = () => {
     earnedBadges, editingExercise, editingSession, editingSessionProgress, editingWorkout,
     exerciseDescription, exerciseName, exerciseNotes, exercises, exportModalData, exportWorkout,
     formatDisplayDate, formatSets, generateProgressReport, getBadgeDescription, getBadgeName,
-    getCompletedSessionForWorkout, getCurrentDay, getCurrentWeekNumber, getNextWorkoutId,
+    getCompletedSessionForWorkout, getCurrentDay, getNextWorkoutId,
     getTodayWorkouts, handleExportData, handleFileUpload, handleImportData, handleImportFile,
     isDarkMode, isNativePlatform, isTodaySessionCompleted, isWorkoutCompletedToday, libraryFilter,
     librarySubTab, metronomeTempo, nativeAppInfo, newExerciseType, nextBadge, notificationPermission,
@@ -1007,11 +981,11 @@ const MyMusicCoach = () => {
     setOnboardingStep, setSelectedExercise, setSettings, setShowAllBadges, setShowAllHistory,
     setShowArchive, setShowCreateExercise, setShowCreateWorkout, setShowExerciseMenu,
     setShowExportModal, setShowImportModal, setShowMetronome, setShowPrivacyPolicy, setShowSchedule,
-    setShowTrash, setTimerFinished, setToasts, setUploadedFile, setViewingWeek, setWeeklySchedule,
+    setShowTrash, setTimerFinished, setToasts, setUploadedFile,
     setWorkoutProgress, setWorkouts, settings, shareFile, showAllHistory, showArchive,
     showExerciseMenu, showToast, showTrash, startEditSession, startTimer, startWorkout, stats,
     stopTimer, t, timerActive, timerFinished, timerPaused, timerSeconds, toasts, translateCategory,
-    translateDifficulty, updateExercise, updateSession, uploadedFile, viewingWeek, weeklySchedule, workoutName,
+    translateDifficulty, updateExercise, updateSession, uploadedFile, workoutName,
     workoutProgress, workouts,
     // Temps de pratique
     editingSessionDuration, setEditingSessionDuration, formatMinutes,
@@ -1024,6 +998,8 @@ const MyMusicCoach = () => {
     updatePiece, logPiecePractice, reviewPiece, savePieceTempo, freePracticeDraft,
     // Lecteur de tablatures
     openTabPlayer: (file = null) => setTabPlayer({ file }),
+    // Planning : semaine type et jours modifiés (utils/schedule.js), jour ouvert depuis le calendrier
+    schedule, updateSchedule, planDay, setPlanDay,
     // Visionneuse PDF
     openPdfViewer: setPdfFile
   };
@@ -1034,6 +1010,7 @@ const MyMusicCoach = () => {
         <Suspense fallback={null}>
         {activeTab === 'home' && !activeWorkout && <HomePage />}
         {showSchedule && <ScheduleModal />}
+        {planDay && <DayPlanModal />}
         {activeWorkout && <ActiveWorkoutPage />}
         {activeTab === 'library' && <LibraryPage />}
         {activeTab === 'stats' && <StatsPage />}

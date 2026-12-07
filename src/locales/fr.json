@@ -22,7 +22,6 @@
     "createFirstSession": "Créer ma première session",
     "startSession": "Commencer la session",
     "completedEdit": "Session terminée - Modifier",
-    "weekOf": "Semaine {current}/4",
     "edit": "Modifier",
     "tools": "Outils",
     "metronomeDesc": "Tempo, subdivisions, signatures",
@@ -51,9 +50,8 @@
     "allSessionsCompleted": "Toutes les sessions complétées !"
   },
   "schedule": {
-    "title": "Planning sur 4 semaines",
+    "title": "Semaine type",
     "back": "Retour",
-    "week": "Semaine",
     "dayNames": {
       "monday": "Lundi",
       "tuesday": "Mardi",
@@ -69,13 +67,26 @@
     "addSession": "Ajouter une session",
     "today": "Aujourd'hui",
     "sessions": "{count} session | {count} sessions",
-    "deletedSession": "Session supprimée",
     "saveSchedule": "Sauvegarder le planning",
     "noSessionsYet": "Tu n'as encore créé aucune session. Crée-en une dans ta bibliothèque pour pouvoir la programmer ici.",
     "createSession": "Créer une session",
-    "previousWeek": "Semaine précédente",
-    "nextWeek": "Semaine suivante",
-    "removeSession": "Retirer la session"
+    "removeSession": "Retirer la session",
+    "weekHint": "Elle se répète chaque semaine. Pour changer un seul jour, touche-le dans le calendrier de l'accueil.",
+    "calendarTitle": "Planning",
+    "thisWeek": "Cette semaine",
+    "showMonth": "Voir le mois",
+    "showWeek": "Voir la semaine",
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "editWeek": "Semaine type",
+    "planned": "Prévu",
+    "practiced": "Pratiqué",
+    "nothingPlanned": "Rien de prévu ce jour-là.",
+    "dayOnlyHint": "Ces changements ne concernent que ce jour. Pour changer toutes les semaines, modifie la semaine type.",
+    "modifiedDay": "Modifié pour ce jour uniquement.",
+    "resetDay": "Revenir à la semaine type",
+    "legendPlanned": "Session prévue",
+    "plannedCount": "{count} session prévue | {count} sessions prévues"
   },
   "workout": {
     "new": "Nouvelle session",
@@ -292,8 +303,6 @@
     "themeContrastHint": "Noir et blanc, pour mieux distinguer les textes et les boutons.",
     "longTermGoal": "Objectif à long terme",
     "longTermGoalPlaceholder": "Ex : Jouer Eruption de Van Halen en entier",
-    "cycleStartDate": "Début du cycle de 4 semaines",
-    "cycleStartDateHint": "Définissez la date de début de votre semaine 1. Par défaut, c'est le lundi de votre premier lancement.",
     "metronomeSound": "Son du métronome",
     "sounds": {
       "click": "Click",

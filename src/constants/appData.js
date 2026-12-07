@@ -57,7 +57,7 @@ export const DEFAULT_SETTINGS = {
   longTermGoal: "",
   weeklyGoalMinutes: 0, // objectif de pratique hebdomadaire en minutes (0 = aucun)
   tuner: DEFAULT_TUNER_SETTINGS,
-  cycleStartDate: "",
+  // (cycleStartDate : début de l'ancien cycle de 4 semaines, lu seulement pour convertir un ancien planning)
   onboardingDone: false
 };
 
@@ -111,8 +111,9 @@ export const DEFAULT_WORKOUTS = [
   }
 ];
 
+// Planning de départ (format décrit dans utils/schedule.js) : les sessions d'exemple, 3 jours par semaine
 export const DEFAULT_SCHEDULE = {
-  semaine1: {
+  week: {
     lundi: [1],
     mardi: [],
     mercredi: [2],
@@ -121,33 +122,7 @@ export const DEFAULT_SCHEDULE = {
     samedi: [],
     dimanche: []
   },
-  semaine2: {
-    lundi: [2],
-    mardi: [],
-    mercredi: [1],
-    jeudi: [],
-    vendredi: [],
-    samedi: [2],
-    dimanche: []
-  },
-  semaine3: {
-    lundi: [1],
-    mardi: [1],
-    mercredi: [],
-    jeudi: [2],
-    vendredi: [],
-    samedi: [],
-    dimanche: []
-  },
-  semaine4: {
-    lundi: [],
-    mardi: [2],
-    mercredi: [],
-    jeudi: [1],
-    vendredi: [2],
-    samedi: [],
-    dimanche: [1]
-  }
+  overrides: {}
 };
 
 // Badges (les noms/descriptions sont traduits via les clés)

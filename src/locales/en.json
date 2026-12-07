@@ -22,7 +22,6 @@
     "createFirstSession": "Create my first session",
     "startSession": "Start session",
     "completedEdit": "Session completed - Edit",
-    "weekOf": "Week {current}/4",
     "edit": "Edit",
     "tools": "Tools",
     "metronomeDesc": "Tempo, subdivisions, time signatures",
@@ -51,9 +50,8 @@
     "allSessionsCompleted": "All sessions completed!"
   },
   "schedule": {
-    "title": "4-week schedule",
+    "title": "Weekly plan",
     "back": "Back",
-    "week": "Week",
     "dayNames": {
       "monday": "Monday",
       "tuesday": "Tuesday",
@@ -69,13 +67,26 @@
     "addSession": "Add a session",
     "today": "Today",
     "sessions": "{count} session | {count} sessions",
-    "deletedSession": "Deleted session",
     "saveSchedule": "Save schedule",
     "noSessionsYet": "You haven't created any sessions yet. Create one in your library to schedule it here.",
     "createSession": "Create a session",
-    "previousWeek": "Previous week",
-    "nextWeek": "Next week",
-    "removeSession": "Remove session"
+    "removeSession": "Remove session",
+    "weekHint": "It repeats every week. To change a single day, tap it in the calendar on the home screen.",
+    "calendarTitle": "Schedule",
+    "thisWeek": "This week",
+    "showMonth": "Show month",
+    "showWeek": "Show week",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "editWeek": "Weekly plan",
+    "planned": "Planned",
+    "practiced": "Practiced",
+    "nothingPlanned": "Nothing planned that day.",
+    "dayOnlyHint": "These changes only apply to this day. To change every week, edit the weekly plan.",
+    "modifiedDay": "Changed for this day only.",
+    "resetDay": "Back to the weekly plan",
+    "legendPlanned": "Planned session",
+    "plannedCount": "{count} planned session | {count} planned sessions"
   },
   "workout": {
     "new": "New session",
@@ -292,8 +303,6 @@
     "themeContrastHint": "Black and white, to make text and buttons easier to see.",
     "longTermGoal": "Long-term goal",
     "longTermGoalPlaceholder": "E.g.: Play Eruption by Van Halen in full",
-    "cycleStartDate": "4-week cycle start date",
-    "cycleStartDateHint": "Set the start date of your week 1. Defaults to the Monday of your first launch.",
     "metronomeSound": "Metronome sound",
     "sounds": {
       "click": "Click",

@@ -47,7 +47,7 @@ modification.
 | `mmc_deletedExercises` | Corbeille des exercices |
 | `mmc_workouts` | Sessions (routines) |
 | `mmc_archivedWorkouts` | Sessions archivées |
-| `mmc_weeklySchedule` | Planning sur 4 semaines |
+| `mmc_weeklySchedule` | Planning : semaine type et jours modifiés |
 | `mmc_sessionHistory` | Historique des sessions terminées |
 | `mmc_settings` | Réglages (voir `DEFAULT_SETTINGS`) |
 | `mmc_activeWorkout` | Session en cours (ou `null`) |
@@ -147,8 +147,9 @@ couleurs doit être ajoutée à `FAMILIES` dans `tailwind.config.js`.
 // dans une session : il compte alors pour 10 minutes prévues dans la répartition de la durée
 // (utils/practiceTime.js), ce qui donne son temps passé et la catégorie « Morceaux »
 
-// Planning : semaine du cycle -> jour -> ids de sessions
-{ semaine1: { lundi: [1], mardi: [], ..., dimanche: [] }, semaine2: {...}, semaine3: {...}, semaine4: {...} }
+// Planning (utils/schedule.js) : semaine type répétée chaque semaine, et jours modifiés à la main
+// (liste complète du jour, [] = repos). Les sessions archivées y restent mais ne s'affichent pas.
+{ week: { lundi: [1], mardi: [], ..., dimanche: [] }, overrides: { '2026-12-08': [2] } }
 
 // Session en cours : mmc_activeWorkout est une copie de la session, avec startedAt (horodatage
 // du début, pour mesurer le temps de pratique) ; mmc_workoutProgress donne le statut des exercices
@@ -156,7 +157,8 @@ couleurs doit être ajoutée à `FAMILIES` dans `tailwind.config.js`.
 ```
 
 Réglages notables : `tuner` (`{ a4, transposition, notation, accidentals }`, voir `DEFAULT_TUNER_SETTINGS`), `weeklyGoalMinutes` (objectif de pratique hebdomadaire, 0 = aucun),
-`practiceReminder` (heure des rappels), `cycleStartDate` (lundi de la semaine 1 du planning).
+`practiceReminder` (heure des rappels). `cycleStartDate` (lundi de la semaine 1 de l'ancien cycle de
+4 semaines) ne sert plus qu'à convertir un ancien planning.
 
 ### Accordeur
 
@@ -219,8 +221,8 @@ l'ancien rappel quotidien répété, annulé au passage. Les autres notification
 `MyMusicCoach.jsx` met à jour les anciennes données au lancement :
 
 - copie des données de localStorage vers IndexedDB (très anciennes versions) ;
-- planning : un id seul ou `null` par jour devient un tableau ;
-- `settings.cycleStartDate` vide : lundi de la semaine en cours ;
+- planning : l'ancien cycle de 4 semaines (jusqu'à la 1.15, ou sauvegarde restaurée) devient une
+  semaine type, celle du cycle en cours (`normalizeSchedule`) ;
 - pièces jointes stockées dans l'exercice (ancien champ `fileData`) déplacées vers
   `mmc_file_<id>`, puis suppression des fichiers que plus aucun exercice ni morceau ne référence
   (toute nouvelle liste qui référence des pièces jointes doit être ajoutée à ce nettoyage).

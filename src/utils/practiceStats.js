@@ -1,4 +1,4 @@
-// Fonctions pures de calcul de dates, de cycle et de série de pratique.
+// Fonctions pures de calcul de dates et de série de pratique.
 // Toutes les dates manipulées sont des dates locales (pas UTC).
 
 const DAY_KEYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
@@ -30,7 +30,7 @@ export const parseLocalDate = (dateStr) => {
 };
 
 // Nombre de jours calendaires entre deux dates locales (insensible aux changements d'heure)
-const daysBetween = (from, to) => {
+export const daysBetween = (from, to) => {
   const fromUtc = Date.UTC(from.getFullYear(), from.getMonth(), from.getDate());
   const toUtc = Date.UTC(to.getFullYear(), to.getMonth(), to.getDate());
   return Math.round((toUtc - fromUtc) / MS_PER_DAY);
@@ -42,25 +42,8 @@ export const getMondayOf = (date) => {
   return toLocalDateStr(new Date(date.getFullYear(), date.getMonth(), date.getDate() - daysSinceMonday));
 };
 
-// Clé du jour utilisée dans le planning ('lundi', 'mardi', ...)
+// Clé du jour utilisée dans le planning ('lundi', 'mardi', ...), voir utils/schedule.js
 export const getDayKey = (date) => DAY_KEYS[date.getDay()];
-
-// Semaine du cycle de 4 semaines (1-4) pour une date donnée.
-// Fonctionne aussi si la date de début du cycle est dans le futur.
-export const getCycleWeekNumber = (date, cycleStartDate) => {
-  if (!cycleStartDate) return 1;
-  const diffDays = daysBetween(parseLocalDate(cycleStartDate), date);
-  const weekIndex = Math.floor(diffDays / 7);
-  return (((weekIndex % 4) + 4) % 4) + 1;
-};
-
-// IDs des sessions prévues au planning pour une date donnée
-export const getScheduledWorkoutIds = (weeklySchedule, cycleStartDate, date) => {
-  const weekKey = `semaine${getCycleWeekNumber(date, cycleStartDate)}`;
-  const value = weeklySchedule?.[weekKey]?.[getDayKey(date)];
-  if (Array.isArray(value)) return value;
-  return value ? [value] : [];
-};
 
 /**
  * Calcule la série actuelle et la meilleure série de jours de pratique.

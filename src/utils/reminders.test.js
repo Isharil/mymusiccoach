@@ -1,24 +1,25 @@
 import { describe, it, expect } from 'vitest';
 import { isReminderId, planReminders, REMINDER_BASE_ID, REMINDER_DAYS } from './reminders';
 import { toLocalDateStr } from './practiceStats';
+import { emptySchedule as emptyWeekSchedule } from './schedule';
 
 const workouts = [{ id: 1, name: 'Routine' }, { id: 2, name: 'Blues' }];
-// Cycle commençant le lundi 12 octobre 2026 ; semaine 1 : lundi -> 1, mercredi -> 1 et 2
-const weeklySchedule = {
-  semaine1: { lundi: [1], mardi: [], mercredi: [1, 2], jeudi: [], vendredi: [], samedi: [], dimanche: [] },
-  semaine2: { lundi: [], mardi: [], mercredi: [], jeudi: [], vendredi: [], samedi: [], dimanche: [] },
-  semaine3: { lundi: [], mardi: [], mercredi: [], jeudi: [], vendredi: [], samedi: [], dimanche: [] },
-  semaine4: { lundi: [], mardi: [], mercredi: [], jeudi: [], vendredi: [], samedi: [], dimanche: [] },
+// Semaine type : lundi -> 1, mercredi -> 1 et 2 ; le mercredi 21 octobre est un jour de repos exceptionnel
+const schedule = {
+  week: { lundi: [1], mardi: [], mercredi: [1, 2], jeudi: [], vendredi: [], samedi: [], dimanche: [] },
+  overrides: { '2026-10-21': [] },
 };
-const emptySchedule = Object.fromEntries(Object.keys(weeklySchedule).map(k => [k, {}]));
-const base = { time: '18:30', weeklySchedule, workouts, cycleStartDate: '2026-10-12', sessionHistory: [] };
+const emptySchedule = emptyWeekSchedule();
+const base = { time: '18:30', schedule, workouts, sessionHistory: [] };
 const dates = (reminders) => reminders.map(r => toLocalDateStr(r.at));
 
 describe('planReminders', () => {
   it('ne prévoit un rappel que les jours avec une session, à l\'heure choisie', () => {
     const reminders = planReminders({ ...base, now: new Date(2026, 9, 12, 9, 0) });
-    // Lundi 12, mercredi 14, puis la semaine 1 du cycle suivant (lundi 9 et mercredi 11 novembre : hors des 28 jours)
-    expect(dates(reminders)).toEqual(['2026-10-12', '2026-10-14']);
+    // Chaque lundi et mercredi des 4 semaines, sauf le mercredi 21 (jour modifié : repos)
+    expect(dates(reminders)).toEqual([
+      '2026-10-12', '2026-10-14', '2026-10-19', '2026-10-26', '2026-10-28', '2026-11-02', '2026-11-04',
+    ]);
     expect(reminders[0].at.getHours()).toBe(18);
     expect(reminders[0].at.getMinutes()).toBe(30);
     expect(reminders[1].workouts.map(w => w.name)).toEqual(['Routine', 'Blues']);
@@ -27,7 +28,7 @@ describe('planReminders', () => {
   });
 
   it("saute le rappel du jour si l'heure est passée", () => {
-    expect(dates(planReminders({ ...base, now: new Date(2026, 9, 12, 19, 0) }))).toEqual(['2026-10-14']);
+    expect(dates(planReminders({ ...base, now: new Date(2026, 9, 12, 19, 0) }))[0]).toBe('2026-10-14');
   });
 
   it('saute le rappel du jour quand les sessions prévues sont faites', () => {
@@ -40,9 +41,9 @@ describe('planReminders', () => {
 
   it('sans planning, prévoit un rappel chaque jour, sauf aujourd\'hui si on a déjà pratiqué', () => {
     const now = new Date(2026, 9, 12, 9, 0);
-    const daily = planReminders({ ...base, weeklySchedule: emptySchedule, now });
+    const daily = planReminders({ ...base, schedule: emptySchedule, now });
     expect(daily).toHaveLength(REMINDER_DAYS);
-    const practiced = planReminders({ ...base, weeklySchedule: emptySchedule, now, sessionHistory: [{ date: '2026-10-12', free: true }] });
+    const practiced = planReminders({ ...base, schedule: emptySchedule, now, sessionHistory: [{ date: '2026-10-12', free: true }] });
     expect(practiced).toHaveLength(REMINDER_DAYS - 1);
     expect(dates(practiced)[0]).toBe('2026-10-13');
   });

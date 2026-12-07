@@ -22,7 +22,6 @@
     "createFirstSession": "Meine erste Session erstellen",
     "startSession": "Session starten",
     "completedEdit": "Session abgeschlossen - Bearbeiten",
-    "weekOf": "Woche {current}/4",
     "edit": "Bearbeiten",
     "tools": "Werkzeuge",
     "metronomeDesc": "Tempo, Unterteilungen, Taktarten",
@@ -51,9 +50,8 @@
     "allSessionsCompleted": "Alle Sitzungen abgeschlossen!"
   },
   "schedule": {
-    "title": "4-Wochen-Zeitplan",
+    "title": "Wochenplan",
     "back": "Zurück",
-    "week": "Woche",
     "dayNames": {
       "monday": "Montag",
       "tuesday": "Dienstag",
@@ -69,13 +67,26 @@
     "addSession": "Session hinzufügen",
     "today": "Heute",
     "sessions": "{count} Session | {count} Sessions",
-    "deletedSession": "Gelöschte Session",
     "saveSchedule": "Zeitplan speichern",
     "noSessionsYet": "Du hast noch keine Session erstellt. Erstelle eine in deiner Bibliothek, um sie hier einzuplanen.",
     "createSession": "Session erstellen",
-    "previousWeek": "Vorherige Woche",
-    "nextWeek": "Nächste Woche",
-    "removeSession": "Session entfernen"
+    "removeSession": "Session entfernen",
+    "weekHint": "Er wiederholt sich jede Woche. Um nur einen Tag zu ändern, tippe ihn im Kalender auf der Startseite an.",
+    "calendarTitle": "Planung",
+    "thisWeek": "Diese Woche",
+    "showMonth": "Monat anzeigen",
+    "showWeek": "Woche anzeigen",
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat",
+    "editWeek": "Wochenplan",
+    "planned": "Geplant",
+    "practiced": "Geübt",
+    "nothingPlanned": "An diesem Tag ist nichts geplant.",
+    "dayOnlyHint": "Diese Änderungen gelten nur für diesen Tag. Für jede Woche ändere den Wochenplan.",
+    "modifiedDay": "Nur für diesen Tag geändert.",
+    "resetDay": "Zurück zum Wochenplan",
+    "legendPlanned": "Geplante Session",
+    "plannedCount": "{count} geplante Session | {count} geplante Sessions"
   },
   "workout": {
     "new": "Neue Session",
@@ -292,8 +303,6 @@
     "themeContrastHint": "Schwarz-weiß, damit Texte und Schaltflächen besser zu erkennen sind.",
     "longTermGoal": "Langfristiges Ziel",
     "longTermGoalPlaceholder": "Z.B.: Eruption von Van Halen komplett spielen",
-    "cycleStartDate": "Startdatum des 4-Wochen-Zyklus",
-    "cycleStartDateHint": "Lege das Startdatum deiner Woche 1 fest. Standardmäßig der Montag deines ersten Starts.",
     "metronomeSound": "Metronom-Klang",
     "sounds": {
       "click": "Click",

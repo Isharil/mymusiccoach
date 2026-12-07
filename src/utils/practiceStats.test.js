@@ -1,9 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   computeStreaks,
-  getCycleWeekNumber,
   getMondayOf,
-  getScheduledWorkoutIds,
   normalizeDate,
   parseLocalDate,
   toLocalDateStr,
@@ -37,43 +35,6 @@ describe('getMondayOf', () => {
 
   it('change de mois si besoin', () => {
     expect(getMondayOf(d('2026-11-01'))).toBe('2026-10-26');
-  });
-});
-
-describe('getCycleWeekNumber', () => {
-  it('compte les semaines à partir du début du cycle', () => {
-    expect(getCycleWeekNumber(d('2026-10-12'), '2026-10-12')).toBe(1);
-    expect(getCycleWeekNumber(d('2026-10-18'), '2026-10-12')).toBe(1);
-    expect(getCycleWeekNumber(d('2026-10-19'), '2026-10-12')).toBe(2);
-    expect(getCycleWeekNumber(d('2026-11-09'), '2026-10-12')).toBe(1);
-  });
-
-  it('reste entre 1 et 4 si la date de début est dans le futur', () => {
-    expect(getCycleWeekNumber(d('2026-10-11'), '2026-10-12')).toBe(4);
-    expect(getCycleWeekNumber(d('2026-10-05'), '2026-10-12')).toBe(4);
-    expect(getCycleWeekNumber(d('2026-10-04'), '2026-10-12')).toBe(3);
-  });
-
-  it("n'est pas décalé par le passage à l'heure d'hiver", () => {
-    expect(getCycleWeekNumber(d('2026-10-25'), '2026-10-19')).toBe(1);
-    expect(getCycleWeekNumber(d('2026-10-26'), '2026-10-19')).toBe(2);
-  });
-
-  it('renvoie la semaine 1 sans date de début', () => {
-    expect(getCycleWeekNumber(d('2026-10-26'), '')).toBe(1);
-  });
-});
-
-describe('getScheduledWorkoutIds', () => {
-  const schedule = { semaine1: { lundi: [1], mardi: [] }, semaine2: { lundi: 2 } };
-
-  it('renvoie les sessions prévues ce jour-là', () => {
-    expect(getScheduledWorkoutIds(schedule, '2026-10-12', d('2026-10-12'))).toEqual([1]);
-    expect(getScheduledWorkoutIds(schedule, '2026-10-12', d('2026-10-13'))).toEqual([]);
-  });
-
-  it("accepte l'ancien format (un seul id)", () => {
-    expect(getScheduledWorkoutIds(schedule, '2026-10-12', d('2026-10-19'))).toEqual([2]);
   });
 });
 

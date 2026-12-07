@@ -67,18 +67,6 @@ const SettingsPage = () => {
         </div>
 
         <div>
-          <label htmlFor="settings-cycle-start" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">📅 {t('settings.cycleStartDate')}</label>
-          <input
-            id="settings-cycle-start"
-            type="date"
-            value={settings.cycleStartDate || ''}
-            onChange={(e) => setSettings({...settings, cycleStartDate: e.target.value})}
-            className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-purple-500 dark:focus:ring-purple-400 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
-          />
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{t('settings.cycleStartDateHint')}</p>
-        </div>
-
-        <div>
           <label htmlFor="settings-language" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('settings.language')}</label>
           <select
             id="settings-language"

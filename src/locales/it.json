@@ -22,7 +22,6 @@
     "createFirstSession": "Crea la mia prima sessione",
     "startSession": "Inizia sessione",
     "completedEdit": "Sessione completata - Modifica",
-    "weekOf": "Settimana {current}/4",
     "edit": "Modifica",
     "tools": "Strumenti",
     "metronomeDesc": "Tempo, suddivisioni, indicazioni di tempo",
@@ -51,9 +50,8 @@
     "allSessionsCompleted": "Tutte le sessioni completate!"
   },
   "schedule": {
-    "title": "Programma 4 settimane",
+    "title": "Settimana tipo",
     "back": "Indietro",
-    "week": "Settimana",
     "dayNames": {
       "monday": "Lunedì",
       "tuesday": "Martedì",
@@ -69,13 +67,26 @@
     "addSession": "Aggiungi una sessione",
     "today": "Oggi",
     "sessions": "{count} sessione | {count} sessioni",
-    "deletedSession": "Sessione eliminata",
     "saveSchedule": "Salva programma",
     "noSessionsYet": "Non hai ancora creato nessuna sessione. Creane una nella tua libreria per poterla programmare qui.",
     "createSession": "Crea una sessione",
-    "previousWeek": "Settimana precedente",
-    "nextWeek": "Settimana successiva",
-    "removeSession": "Rimuovi sessione"
+    "removeSession": "Rimuovi sessione",
+    "weekHint": "Si ripete ogni settimana. Per cambiare un solo giorno, toccalo nel calendario della schermata iniziale.",
+    "calendarTitle": "Pianificazione",
+    "thisWeek": "Questa settimana",
+    "showMonth": "Mostra il mese",
+    "showWeek": "Mostra la settimana",
+    "previousMonth": "Mese precedente",
+    "nextMonth": "Mese successivo",
+    "editWeek": "Settimana tipo",
+    "planned": "Previsto",
+    "practiced": "Praticato",
+    "nothingPlanned": "Niente di previsto quel giorno.",
+    "dayOnlyHint": "Queste modifiche valgono solo per questo giorno. Per tutte le settimane, modifica la settimana tipo.",
+    "modifiedDay": "Modificato solo per questo giorno.",
+    "resetDay": "Torna alla settimana tipo",
+    "legendPlanned": "Sessione prevista",
+    "plannedCount": "{count} sessione prevista | {count} sessioni previste"
   },
   "workout": {
     "new": "Nuova sessione",
@@ -292,8 +303,6 @@
     "themeContrastHint": "Bianco e nero, per distinguere meglio testi e pulsanti.",
     "longTermGoal": "Obiettivo a lungo termine",
     "longTermGoalPlaceholder": "Es.: Suonare Eruption di Van Halen per intero",
-    "cycleStartDate": "Data di inizio del ciclo di 4 settimane",
-    "cycleStartDateHint": "Imposta la data di inizio della tua settimana 1. Per impostazione predefinita, è il lunedì del tuo primo avvio.",
     "metronomeSound": "Suono del metronomo",
     "sounds": {
       "click": "Click",

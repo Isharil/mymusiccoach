@@ -228,16 +228,15 @@ describe('MyMusicCoach', () => {
     await user.click(screen.getByRole('button', { name: /Create session/ }));
     expect(await screen.findByText('My routine')).toBeTruthy();
 
-    // Programmation le lundi de la semaine 1
+    // Programmation tous les lundis (semaine type)
     await user.click(nav('Home'));
-    await user.click(screen.getByRole('button', { name: 'Edit' }));
-    expect(screen.getByRole('heading', { name: '4-week schedule' })).toBeTruthy();
-    const mondaySelect = screen.getAllByRole('combobox')[0];
-    await user.selectOptions(mondaySelect, '3');
+    await user.click(screen.getByRole('button', { name: 'Weekly plan' }));
+    expect(screen.getByRole('heading', { name: 'Weekly plan' })).toBeTruthy();
+    await user.selectOptions(screen.getByLabelText('Add a session : Monday'), '3');
     await user.click(screen.getByRole('button', { name: /Save schedule/ }));
 
     expect(await screen.findByText('My routine')).toBeTruthy();
-    await stored('mmc_weeklySchedule', (s) => s?.semaine1?.lundi?.join(',') === '1,3');
+    await stored('mmc_weeklySchedule', (s) => s?.week?.lundi?.join(',') === '1,3');
   });
 
   it('suit la progression vers le tempo cible et suggère le tempo suivant', async () => {
@@ -955,7 +954,7 @@ describe('MyMusicCoach', () => {
     await stored('mmc_exercises', (list) => list?.length === 2);
   });
 
-  it('archive une session et la signale dans le planning', async () => {
+  it("archive une session : elle n'apparaît plus dans le planning, qui la garde pour une restauration", async () => {
     const { user } = await startApp();
 
     await user.click(nav('Library'));
@@ -964,10 +963,103 @@ describe('MyMusicCoach', () => {
     await user.click(within(card).getByRole('button', { name: 'Archive' }));
     await stored('mmc_archivedWorkouts', (list) => list?.length === 1);
 
-    // Plus de session aujourd'hui : on ouvre le planning depuis l'accueil
+    // Plus de session aujourd'hui : on ouvre la journée depuis l'accueil, sans « session supprimée »
     await user.click(nav('Home'));
     await user.click(screen.getByRole('button', { name: 'View schedule' }));
-    expect(screen.getAllByText('Beginner routine (Archive)').length).toBeGreaterThan(0);
+    const day = screen.getByRole('dialog', { name: 'Monday, October 12' });
+    expect(within(day).getByText('Nothing planned that day.')).toBeTruthy();
+    expect(within(day).queryByText(/Beginner routine/)).toBeNull();
+    expect(await get('mmc_weeklySchedule')).toMatchObject({ week: { lundi: [1] } });
+
+    // Le calendrier ne compte plus ces jours comme prévus
+    await user.click(within(day).getByRole('button', { name: 'Close' }));
+    expect(screen.getByRole('button', { name: 'Monday, October 12' })).toBeTruthy();
+  });
+
+  describe('calendrier du planning', () => {
+    // Jours du calendrier : leur nom accessible commence par la date (« Monday, October 12… »)
+    const dayButtons = () => within(screen.getByRole('region', { name: 'Schedule' }))
+      .getAllByRole('button', { name: /^\w+day, \w+ \d+/ });
+
+    it('montre la semaine, puis le mois, avec les sessions prévues et les jours pratiqués', async () => {
+      await set('mmc_sessionHistory', [{ id: 1, date: '2026-10-10', workoutName: 'Jam', durationMinutes: 30, free: true, workoutId: null }]);
+      const { user } = await startApp();
+
+      // Semaine du lundi 12 au dimanche 18 octobre ; planning de départ : lundi, mercredi, vendredi
+      expect(dayButtons()).toHaveLength(7);
+      expect(screen.getByRole('button', { name: 'Monday, October 12, 1 planned session' }).getAttribute('aria-current')).toBe('date');
+      expect(screen.getByRole('button', { name: 'Wednesday, October 14, 1 planned session' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Tuesday, October 13' })).toBeTruthy();
+
+      // Mois d'octobre : du lundi 28 septembre au dimanche 1er novembre, jour pratiqué marqué
+      await user.click(screen.getByRole('button', { name: /Show month/ }));
+      expect(screen.getByText('October 2026')).toBeTruthy();
+      expect(dayButtons()).toHaveLength(35);
+      expect(screen.getByRole('button', { name: 'Saturday, October 10, Practiced' })).toBeTruthy();
+      // La semaine type se répète : le lundi 26 aussi
+      expect(screen.getByRole('button', { name: 'Monday, October 26, 1 planned session' })).toBeTruthy();
+
+      await user.click(screen.getByRole('button', { name: 'Next month' }));
+      expect(screen.getByText('November 2026')).toBeTruthy();
+      await user.click(screen.getByRole('button', { name: /Show week/ }));
+      expect(dayButtons()).toHaveLength(7);
+
+      // Un jour passé : pratique affichée, planning non modifiable
+      await user.click(screen.getByRole('button', { name: /Show month/ }));
+      await user.click(screen.getByRole('button', { name: 'Saturday, October 10, Practiced' }));
+      const past = screen.getByRole('dialog', { name: 'Saturday, October 10' });
+      expect(within(past).getByText('Jam')).toBeTruthy();
+      expect(within(past).queryByRole('combobox')).toBeNull();
+    });
+
+    it('modifie un seul jour, puis le ramène à la semaine type', async () => {
+      const { user } = await startApp();
+
+      await user.click(screen.getByRole('button', { name: 'Tuesday, October 13' }));
+      const tuesday = screen.getByRole('dialog', { name: 'Tuesday, October 13' });
+      expect(within(tuesday).getByText('Nothing planned that day.')).toBeTruthy();
+      await user.selectOptions(within(tuesday).getByLabelText('Add a session'), '2');
+      expect(within(tuesday).getByRole('listitem').textContent).toMatch('Blues improvisation');
+      expect(within(tuesday).getByText('Changed for this day only.')).toBeTruthy();
+      const changed = await stored('mmc_weeklySchedule', (s) => s?.overrides?.['2026-10-13']?.join(',') === '2');
+      expect(changed.week.mardi).toEqual([]); // les autres mardis ne changent pas
+
+      // Le jour modifié apparaît dans le calendrier
+      await user.click(within(tuesday).getByRole('button', { name: 'Close' }));
+      expect(screen.getByRole('button', { name: 'Tuesday, October 13, 1 planned session' })).toBeTruthy();
+
+      // Retour à la semaine type
+      await user.click(screen.getByRole('button', { name: 'Tuesday, October 13, 1 planned session' }));
+      await user.click(screen.getByRole('button', { name: /Back to the weekly plan/ }));
+      await stored('mmc_weeklySchedule', (s) => s && !('2026-10-13' in s.overrides));
+      expect(screen.getByText('Nothing planned that day.')).toBeTruthy();
+
+      // Retirer la session du jour : aujourd'hui devient un jour de repos, sans toucher aux autres lundis
+      await user.click(screen.getByRole('button', { name: 'Close' }));
+      await user.click(screen.getByRole('button', { name: 'Monday, October 12, 1 planned session' }));
+      await user.click(screen.getByRole('button', { name: 'Remove session : Beginner routine' }));
+      const restDay = await stored('mmc_weeklySchedule', (s) => s?.overrides?.['2026-10-12']?.length === 0);
+      expect(restDay.week.lundi).toEqual([1]);
+      await user.click(screen.getByRole('button', { name: 'Close' }));
+      expect(screen.getByText('No scheduled session')).toBeTruthy();
+    });
+
+    it("convertit l'ancien planning sur 4 semaines : la semaine en cours devient la semaine type", async () => {
+      await set('mmc_weeklySchedule', {
+        semaine1: { lundi: [2], mardi: null, mercredi: 1, jeudi: [], vendredi: [], samedi: [], dimanche: [] },
+        semaine2: { lundi: [1], mardi: [], mercredi: [], jeudi: [], vendredi: [], samedi: [], dimanche: [] },
+        semaine3: {}, semaine4: {},
+      });
+      await startApp();
+
+      const converted = await stored('mmc_weeklySchedule', (s) => Boolean(s?.week));
+      expect(converted).toEqual({
+        week: { lundi: [2], mardi: [], mercredi: [1], jeudi: [], vendredi: [], samedi: [], dimanche: [] },
+        overrides: {},
+      });
+      // Session du jour d'après la semaine type
+      expect(screen.getAllByText('Blues improvisation').length).toBeGreaterThan(0);
+    });
   });
 
   it('importe une session partagée et refuse un fichier non JSON', async () => {

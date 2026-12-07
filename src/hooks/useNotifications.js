@@ -4,7 +4,8 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { isReminderId, planReminders } from '../utils/reminders';
 
 // Notifications locales (Android uniquement) : permission, rappels de pratique, notifications ponctuelles
-export const useNotifications = ({ settings, t, showToast, weeklySchedule, workouts, sessionHistory, workoutName }) => {
+// schedule : planning au format semaine type (utils/schedule.js)
+export const useNotifications = ({ settings, t, showToast, schedule, workouts, sessionHistory, workoutName }) => {
   const isNativePlatform = Capacitor.isNativePlatform();
 
   const [notificationPermission, setNotificationPermission] = useState(
@@ -85,9 +86,8 @@ export const useNotifications = ({ settings, t, showToast, weeklySchedule, worko
       const reminders = planReminders({
         now: new Date(),
         time: settings.practiceReminder,
-        weeklySchedule,
+        schedule,
         workouts,
-        cycleStartDate: settings.cycleStartDate,
         sessionHistory,
       });
       if (reminders.length === 0) return;
@@ -111,7 +111,7 @@ export const useNotifications = ({ settings, t, showToast, weeklySchedule, worko
     }
   }, [
     isNativePlatform, settings.notifications, settings.reminderEnabled, settings.practiceReminder,
-    settings.cycleStartDate, weeklySchedule, workouts, sessionHistory, t, workoutName, cancelReminders
+    schedule, workouts, sessionHistory, t, workoutName, cancelReminders
   ]);
 
   // Envoyer une notification immédiate (pour session terminée, etc.)

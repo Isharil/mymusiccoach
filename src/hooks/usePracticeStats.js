@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
 import { BADGES } from '../constants/appData';
-import { computeStreaks, getScheduledWorkoutIds, normalizeDate, parseLocalDate, toLocalDateStr } from '../utils/practiceStats';
+import { computeStreaks, normalizeDate, parseLocalDate, toLocalDateStr } from '../utils/practiceStats';
 import { practiceTimeStats } from '../utils/practiceTime';
+import { getScheduledWorkoutIds, hasPlannedSessions } from '../utils/schedule';
 
 // Statistiques de pratique (séries, sessions récentes) et badges
-export const usePracticeStats = ({ sessionHistory, weeklySchedule, workouts, exercises, cycleStartDate, t }) => {
+// schedule : planning au format semaine type (utils/schedule.js)
+export const usePracticeStats = ({ sessionHistory, schedule, workouts, exercises, t }) => {
   // Calcul des statistiques réelles (memoïsé pour éviter les recalculs)
   const stats = useMemo(() => {
     const now = new Date();
@@ -38,14 +40,9 @@ export const usePracticeStats = ({ sessionHistory, weeklySchedule, workouts, exe
     // Si le planning est entièrement vide, aucun jour n'est considéré comme repos
     // (sinon la série ne pourrait jamais être perdue).
     const existingWorkoutIds = new Set(workouts.map(w => w.id));
-    const hasPlannedDay = Object.values(weeklySchedule).some(week =>
-      Object.values(week || {}).some(ids =>
-        (Array.isArray(ids) ? ids : [ids]).some(id => existingWorkoutIds.has(id))
-      )
-    );
+    const hasPlannedDay = hasPlannedSessions(schedule, existingWorkoutIds);
     const isRestDay = (date) => hasPlannedDay &&
-      !getScheduledWorkoutIds(weeklySchedule, cycleStartDate, date)
-        .some(id => existingWorkoutIds.has(id));
+      !getScheduledWorkoutIds(schedule, date).some(id => existingWorkoutIds.has(id));
 
     const { current: currentStreak, best: bestStreak } = computeStreaks(
       [...uniqueDates],
@@ -72,7 +69,7 @@ export const usePracticeStats = ({ sessionHistory, weeklySchedule, workouts, exe
       last28Days: sessionsLast28Days,
       totalSessions: sessionHistory.length // Gardé pour les badges
     };
-  }, [sessionHistory, weeklySchedule, workouts, exercises, cycleStartDate]);
+  }, [sessionHistory, schedule, workouts, exercises]);
 
   // Helper pour obtenir le nom et la description traduits d'un badge
   const getBadgeName = (badge) => t(badge.nameKey);

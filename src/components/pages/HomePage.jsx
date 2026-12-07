@@ -1,6 +1,7 @@
 import { Play, Check, Clock, Video, FileText, Activity, Calendar, ChevronRight, Music, PenLine, AudioLines, Bell, PlayCircle } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import PracticeTimeSummary from '../PracticeTimeSummary';
+import PlanCalendar from '../PlanCalendar';
 import { duePieces, workoutPieces } from '../../utils/repertoire';
 
 // Bouton d'outil de l'accueil. L'icône et la flèche gardent leur taille quand la description
@@ -22,10 +23,10 @@ const ToolButton = ({ onClick, gradient, icon, title, description }) => (
 const HomePage = () => {
   const {
     earnedBadges, exerciseName, exercises, getBadgeDescription, getBadgeName,
-    getCompletedSessionForWorkout, getCurrentDay, getCurrentWeekNumber, getTodayWorkouts,
+    getCompletedSessionForWorkout, getTodayWorkouts,
     isTodaySessionCompleted, isWorkoutCompletedToday, nextBadge, openFreePractice, openTabPlayer, setActiveTab, setLibrarySubTab,
-    setShowMetronome, setShowSchedule, setShowTuner, setViewingWeek, settings, startEditSession, startWorkout,
-    stats, t, translateDifficulty, weeklySchedule, workoutName, workouts, pieces, setSelectedPieceId
+    setShowMetronome, setPlanDay, setShowTuner, settings, startEditSession, startWorkout,
+    stats, t, translateDifficulty, workoutName, workouts, pieces, setSelectedPieceId
   } = useApp();
   const piecesDue = duePieces(pieces);
 
@@ -217,10 +218,7 @@ const HomePage = () => {
               <p className="text-gray-600 dark:text-gray-400 font-medium mb-2">{t('home.noSession')}</p>
               <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{t('home.restOrCustomize')}</p>
               <button
-                onClick={() => {
-                  setViewingWeek(getCurrentWeekNumber());
-                  setShowSchedule(true);
-                }}
+                onClick={() => setPlanDay(new Date())}
                 className="bg-purple-600 dark:bg-purple-500 text-white px-6 py-3 rounded-xl font-medium hover:bg-purple-700 dark:hover:bg-purple-600 transition-colors"
               >
                 {t('home.viewSchedule')}
@@ -230,62 +228,8 @@ const HomePage = () => {
         </div>
       </div>
 
-      {/* Planning hebdomadaire compact */}
-      <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-lg p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">
-            {t('home.weekOf', { current: getCurrentWeekNumber() })}
-          </h2>
-          <button
-            onClick={() => {
-              setViewingWeek(getCurrentWeekNumber());
-              setShowSchedule(true);
-            }}
-            className="text-purple-600 dark:text-purple-400 text-sm font-medium hover:text-purple-700 dark:text-purple-300 dark:hover:text-purple-300 flex items-center gap-1"
-          >
-            {t('home.edit')}
-            <ChevronRight aria-hidden="true" className="w-4 h-4" />
-          </button>
-        </div>
-        <div
-          onClick={() => {
-            setViewingWeek(getCurrentWeekNumber());
-            setShowSchedule(true);
-          }}
-          className="grid grid-cols-7 gap-2 cursor-pointer active:scale-[0.98] transition-transform"
-        >
-          {t('schedule.dayAbbr').map((day, idx) => {
-            const fullDay = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'][idx];
-            const isToday = getCurrentDay() === fullDay;
-            const currentWeek = getCurrentWeekNumber();
-            const weekKey = `semaine${currentWeek}`;
-            const dayWorkouts = weeklySchedule[weekKey]?.[fullDay] || [];
-            const hasWorkout = Array.isArray(dayWorkouts) ? dayWorkouts.length > 0 : dayWorkouts !== null;
-            const workoutCount = Array.isArray(dayWorkouts) ? dayWorkouts.length : (dayWorkouts ? 1 : 0);
-
-            return (
-              <div key={idx} className="text-center">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold mb-1 ${
-                  isToday
-                    ? 'bg-purple-600 text-white ring-4 ring-purple-200 dark:ring-purple-700'
-                    : hasWorkout
-                      ? 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300'
-                      : 'bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500'
-                }`}>
-                  {day}
-                </div>
-                {hasWorkout && !isToday && (
-                  <div className="flex gap-0.5 justify-center">
-                    {Array.from({ length: Math.min(workoutCount, 3) }).map((_, i) => (
-                      <div key={i} className="w-1.5 h-1.5 bg-purple-600 dark:bg-purple-400 rounded-full"></div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      {/* Planning : la semaine, ou le mois une fois déplié */}
+      <PlanCalendar />
 
       {/* Outils : directement sur le fond, sans carte autour */}
       <section>

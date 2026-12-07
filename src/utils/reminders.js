@@ -3,9 +3,10 @@
 // Une notification répétée chaque jour ne peut pas sauter certains jours : on programme donc
 // des rappels ponctuels pour les REMINDER_DAYS prochains jours, recalculés à chaque ouverture
 // de l'app et à chaque changement (session terminée, planning, réglages).
-import { getScheduledWorkoutIds, normalizeDate, toLocalDateStr } from './practiceStats';
+import { normalizeDate, toLocalDateStr } from './practiceStats';
+import { getScheduledWorkoutIds, hasPlannedSessions } from './schedule';
 
-// Un cycle complet du planning
+// Quatre semaines à l'avance
 export const REMINDER_DAYS = 28;
 // Identifiants des rappels : REMINDER_BASE_ID + numéro du jour (0 = aujourd'hui)
 export const REMINDER_BASE_ID = 1000;
@@ -22,17 +23,16 @@ export const isReminderId = (id) =>
  * - Aujourd'hui : pas de rappel si les sessions prévues sont faites
  *   (ou, sans session prévue, si une pratique a déjà été enregistrée).
  * @param {string} time - heure du rappel "HH:MM"
+ * @param {Object} schedule - planning (format semaine type, voir utils/schedule.js)
  * @returns {Array<{ id: number, at: Date, workouts: Array }>} workouts : sessions prévues ce jour-là
  */
-export const planReminders = ({ now = new Date(), time, weeklySchedule, workouts, cycleStartDate, sessionHistory }) => {
+export const planReminders = ({ now = new Date(), time, schedule, workouts, sessionHistory }) => {
   const [hours, minutes] = (time || '18:00').split(':').map(Number);
   const workoutsById = new Map(workouts.map(w => [w.id, w]));
-  const plannedOn = (date) => getScheduledWorkoutIds(weeklySchedule, cycleStartDate, date)
+  const plannedOn = (date) => getScheduledWorkoutIds(schedule, date)
     .map(id => workoutsById.get(id))
     .filter(Boolean);
-  const hasSchedule = Object.values(weeklySchedule || {}).some(week =>
-    Object.values(week || {}).some(ids => (Array.isArray(ids) ? ids : [ids]).some(id => workoutsById.has(id)))
-  );
+  const hasSchedule = hasPlannedSessions(schedule, new Set(workoutsById.keys()));
 
   const todayStr = toLocalDateStr(now);
   const practicedToday = sessionHistory.filter(s => normalizeDate(s.date) === todayStr);
