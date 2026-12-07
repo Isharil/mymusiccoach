@@ -313,7 +313,7 @@
     "versionMismatch": "Il codice dell'app ({web}) non corrisponde alla versione Android installata ({native}). Esegui «npm run android» e reinstalla da Android Studio.",
     "weeklyGoal": "Obiettivo di pratica settimanale",
     "weeklyGoalHint": "In minuti, da lunedì a domenica. Lascia vuoto per nessun obiettivo.",
-    "licenses": "Lettore di tablature: alphaTab (MPL-2.0), font Bravura (SIL OFL 1.1), suoni SONiVOX (Apache 2.0)."
+    "licenses": "Lettore di tablature: alphaTab (MPL-2.0), font Bravura (SIL OFL 1.1), suoni SONiVOX (Apache 2.0). Visualizzatore PDF: PDF.js (Apache 2.0)."
   },
   "onboarding": {
     "step1Title": "Benvenuto in MyMusicCoach!",
@@ -721,5 +721,14 @@
     "selectionHint": "Tocca una nota per iniziare da lì, o trascina il dito per scegliere un passaggio da ripetere.",
     "selectionActive": "Riproduzione limitata al passaggio selezionato.",
     "clearSelection": "Tutto il brano"
+  },
+  "pdfViewer": {
+    "open": "Visualizza il PDF",
+    "loading": "Apertura del PDF…",
+    "loadError": "Impossibile aprire questo PDF. Potrebbe essere protetto da password o danneggiato.",
+    "zoomIn": "Ingrandisci",
+    "zoomOut": "Riduci",
+    "pageOf": "Pagina {current} di {total}",
+    "pageLabel": "Pagina {number}"
   }
 }

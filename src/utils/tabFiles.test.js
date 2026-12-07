@@ -8,7 +8,7 @@ vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => native.
 
 describe('tabFiles', () => {
   it('reconnaît les fichiers Guitar Pro et MusicXML', () => {
-    for (const name of ['song.gp', 'Song.GP5', 'a.gp3', 'a.gp4', 'a.gpx', 'score.musicxml', 'score.xml']) {
+    for (const name of ['song.gp', 'Song.GP5', 'a.gp3', 'a.gp4', 'a.gpx', 'score.musicxml', 'score.xml', 'score.mxl']) {
       expect(isTabFile(name), name).toBe(true);
     }
     for (const name of ['score.pdf', 'photo.png', 'gp5', '', 'notes.txt']) {

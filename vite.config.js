@@ -7,27 +7,34 @@ import { readFileSync } from 'node:fs'
 // elle est affichée dans "À propos" et reprise par android/app/build.gradle
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
 
-// Fichiers du lecteur de tablatures (alphaTab), servis sous /alphatab/ : seulement la police de
-// notation au format WOFF2 et la banque de sons compressée (le module alphaTab copierait tous les
-// formats, soit environ 4 Mo)
+// Fichiers annexes servis par l'app, choisis un par un pour ne pas alourdir l'app :
+// - lecteur de tablatures (alphaTab), sous /alphatab/ : seulement la police de notation au format
+//   WOFF2 et la banque de sons compressée (le module alphaTab copierait tous les formats, ~4 Mo)
+// - visionneuse PDF (pdf.js), sous /pdfjs/wasm/ : décodeurs des partitions numérisées (JBIG2,
+//   JPEG 2000) et des profils de couleur, ~420 Ko
 const ALPHATAB_DIST = new URL('./node_modules/@coderline/alphatab/dist/', import.meta.url)
-const ALPHATAB_ASSETS = {
-  'alphatab/font/Bravura.woff2': { file: 'font/Bravura.woff2', type: 'font/woff2' },
-  'alphatab/soundfont/sonivox.sf3': { file: 'soundfont/sonivox.sf3', type: 'application/octet-stream' },
+const PDFJS_WASM = new URL('./node_modules/pdfjs-dist/wasm/', import.meta.url)
+const WASM = 'application/wasm'
+const STATIC_ASSETS = {
+  'alphatab/font/Bravura.woff2': { from: new URL('font/Bravura.woff2', ALPHATAB_DIST), type: 'font/woff2' },
+  'alphatab/soundfont/sonivox.sf3': { from: new URL('soundfont/sonivox.sf3', ALPHATAB_DIST), type: 'application/octet-stream' },
+  'pdfjs/wasm/jbig2.wasm': { from: new URL('jbig2.wasm', PDFJS_WASM), type: WASM },
+  'pdfjs/wasm/openjpeg.wasm': { from: new URL('openjpeg.wasm', PDFJS_WASM), type: WASM },
+  'pdfjs/wasm/qcms_bg.wasm': { from: new URL('qcms_bg.wasm', PDFJS_WASM), type: WASM },
 }
-const alphaTabAssets = () => ({
-  name: 'mymusiccoach-alphatab-assets',
+const staticAssets = () => ({
+  name: 'mymusiccoach-static-assets',
   configureServer(server) {
     server.middlewares.use((req, res, next) => {
-      const asset = ALPHATAB_ASSETS[(req.url || '').split('?')[0].replace(/^\//, '')]
+      const asset = STATIC_ASSETS[(req.url || '').split('?')[0].replace(/^\//, '')]
       if (!asset) return next()
       res.setHeader('Content-Type', asset.type)
-      res.end(readFileSync(new URL(asset.file, ALPHATAB_DIST)))
+      res.end(readFileSync(asset.from))
     })
   },
   generateBundle() {
-    for (const [fileName, asset] of Object.entries(ALPHATAB_ASSETS)) {
-      this.emitFile({ type: 'asset', fileName, source: readFileSync(new URL(asset.file, ALPHATAB_DIST)) })
+    for (const [fileName, asset] of Object.entries(STATIC_ASSETS)) {
+      this.emitFile({ type: 'asset', fileName, source: readFileSync(asset.from) })
     }
   },
 })
@@ -35,9 +42,9 @@ const alphaTabAssets = () => ({
 export default defineConfig({
   plugins: [
     react(),
-    // Workers et audio worklet d'alphaTab ; ses fichiers annexes sont copiés par alphaTabAssets
+    // Workers et audio worklet d'alphaTab ; ses fichiers annexes sont copiés par staticAssets
     alphaTab({ assetOutputDir: false }),
-    alphaTabAssets(),
+    staticAssets(),
   ],
   base: './',
   build: {

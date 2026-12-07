@@ -51,6 +51,30 @@ vi.mock('@coderline/alphatab', () => {
   return { AlphaTabApi, synth: { PlayerState: { Paused: 0, Playing: 1 } } };
 });
 
+// Visionneuse PDF : pdf.js ne peut pas dessiner dans jsdom ; la version factice décrit un PDF de
+// 3 pages (ou refuse un fichier qui ne commence pas par « %PDF ») et note les pages dessinées
+vi.mock('pdfjs-dist/legacy/build/pdf.mjs', () => {
+  const page = (number) => ({
+    getViewport: ({ scale }) => ({ width: 600 * scale, height: 800 * scale }),
+    render: ({ viewport }) => {
+      globalThis.__fakePdf.rendered.push({ number, width: viewport.width });
+      return { promise: Promise.resolve(), cancel() {} };
+    },
+  });
+  return {
+    GlobalWorkerOptions: {},
+    getDocument: (params) => {
+      const state = { params, rendered: [], destroyed: false };
+      globalThis.__fakePdf = state;
+      const isPdf = new TextDecoder().decode(params.data.slice(0, 4)) === '%PDF';
+      return {
+        promise: isPdf ? Promise.resolve({ numPages: 3, getPage: async (number) => page(number) }) : Promise.reject(new Error('Invalid PDF structure')),
+        destroy() { state.destroyed = true; },
+      };
+    },
+  };
+});
+
 // Lundi 12 octobre 2026 : avec le planning par défaut, la session du jour est "Beginner routine"
 const MONDAY = new Date(2026, 9, 12, 10, 0);
 
@@ -846,6 +870,72 @@ describe('MyMusicCoach', () => {
       } finally {
         AlphaTabApi.prototype.load = originalLoad;
       }
+    });
+
+    it('ouvre une partition MusicXML compressée (.mxl)', async () => {
+      await set('mmc_file_mxl', { name: 'etude.mxl', data: 'data:application/octet-stream;base64,UEsDBA==', createdAt: 1 });
+      await set('mmc_pieces', [{ id: 1, title: 'Etude', status: 'learning', attachment: { id: 'mxl', name: 'etude.mxl' }, tempoHistory: [] }]);
+      const { user } = await startApp();
+      await user.click(nav('Library'));
+      await user.click(screen.getByRole('button', { name: 'Repertoire' }));
+      await user.click(screen.getByText('Etude'));
+
+      expect(await screen.findByRole('link', { name: 'Download score' })).toBeTruthy();
+      await user.click(screen.getByRole('button', { name: /Open tab/ }));
+      expect(await screen.findByRole('heading', { name: 'Test song' })).toBeTruthy();
+      expect([...globalThis.__fakeAlphaTab.loaded.bytes]).toEqual([0x50, 0x4b, 0x03, 0x04]);
+    });
+  });
+
+  describe('visionneuse PDF', () => {
+    // « %PDF- » en base64
+    const PDF_DATA = 'data:application/pdf;base64,JVBERi0=';
+
+    it('affiche les pages du PDF joint à un morceau, avec le zoom', async () => {
+      await set('mmc_file_pdf', { name: 'asturias.pdf', data: PDF_DATA, createdAt: 1 });
+      await set('mmc_pieces', [{ id: 1, title: 'Asturias', status: 'learning', attachment: { id: 'pdf', name: 'asturias.pdf' }, tempoHistory: [] }]);
+      const { user } = await startApp();
+      await user.click(nav('Library'));
+      await user.click(screen.getByRole('button', { name: 'Repertoire' }));
+      await user.click(screen.getByText('Asturias'));
+
+      // Le téléchargement reste proposé, la tablature non
+      expect(await screen.findByRole('link', { name: 'Download PDF' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: /Open tab/ })).toBeNull();
+      await user.click(screen.getByRole('button', { name: 'View PDF' }));
+
+      const viewer = await screen.findByRole('dialog', { name: 'asturias.pdf' });
+      expect(await within(viewer).findAllByRole('img', { name: /^Page \d$/ })).toHaveLength(3);
+      expect(within(viewer).getByText('Page 1 of 3')).toBeTruthy();
+      // Contenu du fichier et décodeurs servis par l'app
+      const pdf = globalThis.__fakePdf;
+      expect(new TextDecoder().decode(pdf.params.data)).toBe('%PDF-');
+      expect(pdf.params.wasmUrl).toMatch(/pdfjs\/wasm\/$/);
+      await waitFor(() => expect(pdf.rendered.map(r => r.number).sort()).toEqual([1, 2, 3]));
+
+      // Zoom : les pages sont redessinées plus grandes
+      expect(within(viewer).getByRole('button', { name: 'Zoom out' }).disabled).toBe(true);
+      const widthBefore = pdf.rendered[0].width;
+      await user.click(within(viewer).getByRole('button', { name: 'Zoom in' }));
+      expect(within(viewer).getByText('150 %')).toBeTruthy();
+      await waitFor(() => expect(pdf.rendered.at(-1).width).toBeCloseTo(widthBefore * 1.5));
+
+      // Le retour d'Android ferme la visionneuse, puis la fiche du morceau
+      await act(async () => { handleBackButton(); });
+      expect(screen.queryByRole('dialog', { name: 'asturias.pdf' })).toBeNull();
+      expect(pdf.destroyed).toBe(true);
+      expect(screen.getByRole('dialog', { name: 'Asturias' })).toBeTruthy();
+    });
+
+    it("signale un PDF illisible", async () => {
+      await set('mmc_file_pdf', { name: 'broken.pdf', data: 'data:application/pdf;base64,AA==', createdAt: 1 });
+      await set('mmc_pieces', [{ id: 1, title: 'Broken', status: 'learning', attachment: { id: 'pdf', name: 'broken.pdf' }, tempoHistory: [] }]);
+      const { user } = await startApp();
+      await user.click(nav('Library'));
+      await user.click(screen.getByRole('button', { name: 'Repertoire' }));
+      await user.click(screen.getByText('Broken'));
+      await user.click(await screen.findByRole('button', { name: 'View PDF' }));
+      expect((await screen.findByRole('alert')).textContent).toMatch(/Can't open this PDF/);
     });
   });
 

@@ -17,7 +17,7 @@ Application mobile et web pour accompagner les musiciens dans leur pratique quot
 - **Création d'exercices personnalisés** : Nom, durée, séries, difficulté, catégorie
 - **Catégories** : Technique, Gammes, Rythme, Théorie, Morceaux, Improvisation
 - **Niveaux de difficulté** : Débutant, Intermédiaire, Avancé
-- **Pièces jointes** : vidéo YouTube intégrée, ou fichier (PDF, image, Guitar Pro, MusicXML, audio)
+- **Pièces jointes** : vidéo YouTube intégrée, ou fichier (PDF, image, Guitar Pro, MusicXML, audio) ; les PDF s'affichent dans l'app, avec zoom
 - **Suivi du tempo** : Enregistrez votre progression de tempo par exercice
 - **Tempo cible** : Progression vers un tempo objectif, avec un tempo suggéré (+5 BPM quand les deux dernières séances sont au point)
 - **Corbeille** : Récupérez les exercices supprimés
@@ -31,7 +31,7 @@ Application mobile et web pour accompagner les musiciens dans leur pratique quot
 - **Rappels sur demande** : tous les 2 jours pour un morceau en cours, révisions espacées (3 jours, 1 semaine, 2 semaines, 1 mois...) pour un morceau maîtrisé
 
 ### Lecteur de tablatures
-- **Fichiers Guitar Pro** (.gp3, .gp4, .gp5, .gpx, .gp) et **MusicXML**
+- **Fichiers Guitar Pro** (.gp3, .gp4, .gp5, .gpx, .gp) et **MusicXML** (.musicxml, .xml, .mxl)
 - **Tablature** par défaut, **partition** en option ; choix de la piste
 - **Lecture avec son** et défilement automatique, curseur sur la note jouée
 - **Vitesse** de 50 % à 125 %, **boucle** sur une sélection, métronome et décompte
@@ -95,6 +95,7 @@ Application mobile et web pour accompagner les musiciens dans leur pratique quot
 - **Wake Lock API** pour le chronomètre
 - **Web Audio API** pour le métronome et l'accordeur (détection de hauteur YIN)
 - **alphaTab** pour le lecteur de tablatures
+- **PDF.js** pour la visionneuse PDF
 
 ## Installation
 
@@ -192,4 +193,5 @@ rend l'application complète dans un navigateur simulé (jsdom + IndexedDB en m�
 MIT
 
 Le lecteur de tablatures utilise [alphaTab](https://www.alphatab.net) (MPL-2.0), la police
-Bravura (SIL OFL 1.1) et la banque de sons Sonivox (Apache 2.0).
+Bravura (SIL OFL 1.1) et la banque de sons Sonivox (Apache 2.0). La visionneuse PDF utilise
+[PDF.js](https://mozilla.github.io/pdf.js/) (Apache 2.0).

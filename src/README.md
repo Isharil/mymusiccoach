@@ -169,13 +169,25 @@ fermeture de l'accordeur et quand l'app passe en arrière-plan. Le nom des notes
 
 ### Lecteur de tablatures
 
-`components/TabPlayer.jsx` affiche un fichier Guitar Pro ou MusicXML avec alphaTab, chargé
+`components/TabPlayer.jsx` affiche un fichier Guitar Pro ou MusicXML (`.musicxml`, `.xml`, ou `.mxl`
+compressé) avec alphaTab, chargé
 seulement à l'ouverture du lecteur (fichier à part d'environ 1,2 Mo). Les workers et l'audio
 worklet sont produits par `@coderline/alphatab-vite` ; `vite.config.js` copie seulement la police
 `Bravura.woff2` et la banque de sons `sonivox.sf3` sous `alphatab/`. `openTabPlayer(file)` (contexte)
 l'ouvre depuis Outils (sans fichier), une pièce jointe (`AttachmentView`) ou un morceau.
 `utils/tabFiles.js` reconnaît les extensions et décode les fichiers stockés en data URL. Dans les
 tests, alphaTab est remplacé par une fausse API (`test/app.test.jsx`).
+
+### Visionneuse PDF
+
+La WebView d'Android n'affiche pas les PDF : `components/PdfViewer.jsx` dessine les pages avec
+pdf.js (Mozilla, Apache-2.0), version `legacy` pour les WebView anciennes, chargé seulement à
+l'ouverture (`utils/pdf.js`). Seules les pages proches de l'écran sont dessinées (IntersectionObserver),
+avec une densité de pixels plafonnée (`pageRenderRatio`) pour ne pas saturer la mémoire au zoom.
+`vite.config.js` copie sous `pdfjs/wasm/` les décodeurs des partitions numérisées (JBIG2, JPEG 2000)
+et des profils de couleur ; les polices standard ne sont pas copiées (repli sur les polices du
+système). `openPdfViewer(file)` (contexte) l'ouvre depuis une pièce jointe (`AttachmentView`). Dans
+les tests, pdf.js est remplacé par une fausse version qui décrit un PDF de 3 pages.
 
 ### Enregistrements et vidéos
 

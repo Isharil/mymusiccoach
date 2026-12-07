@@ -67,6 +67,7 @@ const TunerModal = lazyWithPreload(() => import('./components/modals/TunerModal'
 const PieceDetailModal = lazyWithPreload(() => import('./components/modals/PieceDetailModal'));
 const PieceFormModal = lazyWithPreload(() => import('./components/modals/PieceFormModal'));
 const TabPlayer = lazyWithPreload(() => import('./components/TabPlayer'));
+const PdfViewer = lazyWithPreload(() => import('./components/PdfViewer'));
 
 const MyMusicCoach = () => {
   // État pour la migration et l'initialisation
@@ -121,6 +122,8 @@ const MyMusicCoach = () => {
   const [showTuner, setShowTuner] = useState(false);
   // Lecteur de tablatures : { file } ({ name, data } ou null pour choisir un fichier), ou null si fermé
   const [tabPlayer, setTabPlayer] = useState(null);
+  // Visionneuse PDF : pièce jointe affichée ({ name, data }), ou null si fermée
+  const [pdfFile, setPdfFile] = useState(null);
   const [editingFreePractice, setEditingFreePractice] = useState(null); // entrée d'historique modifiée
   const [freePracticeDraft, setFreePracticeDraft] = useState(null); // valeurs pré-remplies (ex. morceau travaillé)
   const [editingPiece, setEditingPiece] = useState(null); // {} = nouveau morceau, sinon le morceau modifié
@@ -1020,7 +1023,9 @@ const MyMusicCoach = () => {
     pieces, editingPiece, setEditingPiece, selectedPieceId, setSelectedPieceId, savePiece, deletePiece,
     updatePiece, logPiecePractice, reviewPiece, savePieceTempo, freePracticeDraft,
     // Lecteur de tablatures
-    openTabPlayer: (file = null) => setTabPlayer({ file })
+    openTabPlayer: (file = null) => setTabPlayer({ file }),
+    // Visionneuse PDF
+    openPdfViewer: setPdfFile
   };
 
   return (
@@ -1057,6 +1062,7 @@ const MyMusicCoach = () => {
         {showFreePractice && <FreePracticeModal />}
         {showTuner && <TunerModal />}
         {tabPlayer && <TabPlayer file={tabPlayer.file} onClose={() => setTabPlayer(null)} />}
+        {pdfFile && <PdfViewer file={pdfFile} onClose={() => setPdfFile(null)} />}
         {showImportModal && <ImportSessionModal />}
         {editingSession && !selectedExercise && !selectedPieceId && <EditSessionModal />}
         {exportModalData && <ExportChoiceModal />}

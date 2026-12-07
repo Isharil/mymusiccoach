@@ -2,8 +2,8 @@
 import { Capacitor } from '@capacitor/core';
 import { AUDIO_EXTENSIONS } from './media';
 
-// Guitar Pro 3 à 7, et MusicXML
-export const TAB_FILE_EXTENSIONS = ['gp3', 'gp4', 'gp5', 'gpx', 'gp', 'musicxml', 'xml'];
+// Guitar Pro 3 à 7, et MusicXML (.mxl : MusicXML compressé, format courant de MuseScore)
+export const TAB_FILE_EXTENSIONS = ['gp3', 'gp4', 'gp5', 'gpx', 'gp', 'musicxml', 'xml', 'mxl'];
 export const TAB_FILE_ACCEPT = TAB_FILE_EXTENSIONS.map(ext => `.${ext}`).join(',');
 
 // Partition d'un morceau : PDF, images, tablatures et partitions

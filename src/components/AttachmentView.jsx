@@ -1,4 +1,4 @@
-import { FileText, Music, PlayCircle } from 'lucide-react';
+import { Eye, FileText, Music, PlayCircle } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { isAudioFile } from '../utils/media';
 import { isTabFile } from '../utils/tabFiles';
@@ -6,17 +6,18 @@ import AudioPlayer from './AudioPlayer';
 
 const isImage = (name) => /\.(jpg|jpeg|png)$/i.test(name);
 const isGuitarPro = (name) => /\.(gp3|gp4|gp5|gpx|gp)$/i.test(name);
+const isPdf = (name) => /\.pdf$/i.test(name);
 
 // Affiche un fichier joint (exercice ou morceau) : image en aperçu, sinon icône et téléchargement
 const AttachmentView = ({ file, alt }) => {
-  const { openTabPlayer, t } = useApp();
+  const { openTabPlayer, openPdfViewer, t } = useApp();
   if (!file) return null;
   if (isAudioFile(file.name)) return <AudioPlayer file={file} />;
 
   const downloadLabel = isImage(file.name) ? t('exercise.downloadImage')
     : isGuitarPro(file.name) ? t('exercise.downloadGuitarPro')
-    : /\.pdf$/i.test(file.name) ? t('exercise.downloadPdf')
-    : /\.(musicxml|xml)$/i.test(file.name) ? t('exercise.downloadScore')
+    : isPdf(file.name) ? t('exercise.downloadPdf')
+    : /\.(musicxml|xml|mxl)$/i.test(file.name) ? t('exercise.downloadScore')
     : t('exercise.downloadFile');
 
   return (
@@ -38,6 +39,15 @@ const AttachmentView = ({ file, alt }) => {
         >
           <PlayCircle aria-hidden="true" className="w-5 h-5" />
           {t('tabPlayer.openTab')}
+        </button>
+      )}
+      {isPdf(file.name) && (
+        <button
+          onClick={() => openPdfViewer(file)}
+          className="w-full mb-3 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-700 text-white px-6 py-3 rounded-xl font-bold shadow-md"
+        >
+          <Eye aria-hidden="true" className="w-5 h-5" />
+          {t('pdfViewer.open')}
         </button>
       )}
       <a
