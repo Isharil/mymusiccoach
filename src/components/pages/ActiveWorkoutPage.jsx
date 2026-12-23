@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Play, Check, Clock, Activity, Music, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { useBackHandler } from '../../hooks/useBackHandler';
 import DurationField from '../DurationField';
 import SessionPieceCard from '../SessionPieceCard';
 import { elapsedMinutes, parseMinutesInput } from '../../utils/practiceTime';
@@ -11,6 +12,9 @@ const ActiveWorkoutPage = () => {
     activeWorkout, exerciseName, exercises, formatSets, pieces, saveSession, setActiveWorkout,
     setSelectedExercise, setWorkoutProgress, t, workoutName, workoutProgress
   } = useApp();
+  // Le retour d'Android quitte la session comme le bouton « Retour » : on revient à l'onglet
+  // d'où elle a été lancée (accueil ou bibliothèque)
+  useBackHandler(() => setActiveWorkout(null));
   const sessionPieces = workoutPieces(activeWorkout, pieces);
   const pieceKey = (pieceId) => `${activeWorkout.id}-piece-${pieceId}`;
   const setPieceStatus = (pieceId, status) => {

@@ -453,6 +453,7 @@ const MyMusicCoach = () => {
       )));
     }
     setActiveWorkout(null);
+    setActiveTab('home'); // les félicitations s'affichent sur l'accueil, même si la session a été lancée depuis la bibliothèque
     setWorkoutProgress({});
     setExerciseNotes({}); // Réinitialiser les notes
 
@@ -1053,7 +1054,7 @@ const MyMusicCoach = () => {
         {showSchedule && <ScheduleModal />}
         {planDay && <DayPlanModal />}
         {activeWorkout && <ActiveWorkoutPage />}
-        {activeTab === 'library' && <LibraryPage />}
+        {activeTab === 'library' && !activeWorkout && <LibraryPage />}
         {activeTab === 'stats' && <StatsPage />}
         {activeTab === 'settings' && <SettingsPage />}
         {showCreateExercise && <ExerciseFormModal />}

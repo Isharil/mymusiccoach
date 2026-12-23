@@ -9,7 +9,7 @@ import { EmptyState, ListHeader, SearchField, TrashLink } from './ListLayout';
 // Une session : une grande action (Démarrer), le contenu au toucher, le reste dans « ⋯ »
 const SessionCard = ({ workout }) => {
   const {
-    deleteWorkout, exerciseName, exercises, exportWorkout, pieces, setActiveTab, setEditingWorkout,
+    deleteWorkout, exerciseName, exercises, exportWorkout, pieces, setEditingWorkout,
     setShowCreateWorkout, showToast, startWorkout, t, translateCategory, workoutName,
   } = useApp();
   const [open, setOpen] = useState(false);
@@ -86,7 +86,7 @@ const SessionCard = ({ workout }) => {
 
       <button
         type="button"
-        onClick={() => { startWorkout(workout); setActiveTab('home'); }}
+        onClick={() => startWorkout(workout)}
         aria-label={t('library.startSessionNamed', { name })}
         className="mt-4 w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-purple-700 text-white font-bold shadow-md"
       >

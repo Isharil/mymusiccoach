@@ -302,6 +302,17 @@ describe('MyMusicCoach', () => {
     expect(screen.getByRole('heading', { name: 'Blues improvisation' })).toBeTruthy();
     const active = await stored('mmc_activeWorkout', (w) => w?.id === 2);
     expect(active.startedAt).toBe(MONDAY.getTime());
+
+    // Le bouton retour ramène à la liste des sessions, pas à l'accueil
+    await user.click(screen.getByRole('button', { name: /Back/ }));
+    expect(screen.getByRole('button', { name: 'Start session Blues improvisation' })).toBeTruthy();
+
+    // Le retour d'Android quitte la session de la même façon, au lieu de quitter l'app
+    await user.click(screen.getByRole('button', { name: 'Start session Blues improvisation' }));
+    expect(screen.getByRole('heading', { name: 'Blues improvisation' })).toBeTruthy();
+    await act(() => handleBackButton());
+    expect(screen.queryByRole('heading', { name: 'Blues improvisation' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Start session Blues improvisation' })).toBeTruthy();
   });
 
   it('note, modifie et supprime une pratique libre', async () => {
