@@ -1,15 +1,53 @@
+import { useState } from 'react';
 import { Check } from 'lucide-react';
 import { EXERCISE_CATEGORIES } from '../../constants/appData';
 import { useApp } from '../../context/AppContext';
 import { useBackHandler } from '../../hooks/useBackHandler';
 import { ATTACHMENT_ACCEPT, pickerAccept } from '../../utils/tabFiles';
+import {
+  ChoiceChips, FormShell, INPUT_CLASS, LABEL_CLASS, NumberStepper, OptionToggle, SectionTitle, StepFooter, StepHeader,
+} from '../forms/FormParts';
 
+const DURATION_CHOICES = [5, 10, 15, 20, 30];
+const DIFFICULTIES = [
+  { value: 'Débutant', key: 'exercise.beginner' },
+  { value: 'Intermédiaire', key: 'exercise.intermediate' },
+  { value: 'Avancé', key: 'exercise.advanced' },
+];
+const STEPS = 3;
+
+// Nombre en tête d'un texte stocké ("10 min", "3 séries") ; null s'il n'y en a pas
+const leadingNumber = (text) => {
+  const match = String(text ?? '').match(/^(\d+)/);
+  return match ? Number(match[1]) : null;
+};
+
+/**
+ * Création d'un exercice en 3 étapes (c'est quoi ? / comment le jouer ? / pour t'aider), ou
+ * modification avec les mêmes blocs sur une page. Seul le nom est obligatoire : séries et
+ * métronome sont des options à cocher.
+ */
 const ExerciseFormModal = () => {
   const {
     createExercise, editingExercise, exerciseDescription, exerciseName, handleFileUpload,
     newExerciseType, setEditingExercise, setNewExerciseType, setShowCreateExercise,
     setUploadedFile, showToast, t, translateCategory, updateExercise, uploadedFile
   } = useApp();
+  const editing = editingExercise;
+
+  const [step, setStep] = useState(1);
+  const [name, setName] = useState(() => exerciseName(editing) || '');
+  const [category, setCategory] = useState(editing?.category || EXERCISE_CATEGORIES[0]);
+  const [duration, setDuration] = useState(() => leadingNumber(editing?.duration) ?? 10);
+  const [customDuration, setCustomDuration] = useState(() => !DURATION_CHOICES.includes(leadingNumber(editing?.duration) ?? 10));
+  const [useSets, setUseSets] = useState(() => leadingNumber(editing?.sets) !== null);
+  const [sets, setSets] = useState(() => leadingNumber(editing?.sets) ?? 3);
+  const [useTempo, setUseTempo] = useState(() => editing ? editing.baseTempo > 0 : false);
+  const [baseTempo, setBaseTempo] = useState(() => (editing?.baseTempo > 0 ? editing.baseTempo : 60));
+  const [targetTempo, setTargetTempo] = useState(() => (editing?.targetTempo > 0 ? editing.targetTempo : ''));
+  const [difficulty, setDifficulty] = useState(editing?.difficulty || 'Débutant');
+  const [description, setDescription] = useState(() => exerciseDescription(editing) || '');
+  const [videoUrl, setVideoUrl] = useState(editing?.videoUrl || '');
 
   const close = () => {
     setShowCreateExercise(false);
@@ -17,255 +55,214 @@ const ExerciseFormModal = () => {
     setEditingExercise(null);
     setNewExerciseType('none');
   };
-  useBackHandler(close);
+  // Retour : étape précédente, sinon fermeture
+  const back = () => (step > 1 && !editing ? setStep(step - 1) : close());
+  useBackHandler(back);
 
-  // Enregistrement commun au bouton et à la touche Entrée (création ou modification)
-  const saveExercise = (form) => {
-    const formData = new FormData(form);
+  const nameMissing = () => {
+    if (name.trim()) return false;
+    showToast(t('exercise.nameRequired'), 'warning');
+    return true;
+  };
+
+  const save = () => {
+    if (nameMissing()) return;
     const data = {
-      name: formData.get('name'),
-      duration: formData.get('duration'),
-      sets: formData.get('sets'),
+      name: name.trim(),
+      duration: String(duration || 10),
+      sets: useSets ? String(sets || 1) : '',
       type: newExerciseType || 'none',
-      difficulty: formData.get('difficulty'),
-      baseTempo: parseInt(formData.get('baseTempo')),
-      targetTempo: formData.get('targetTempo'),
-      category: formData.get('category'),
-      description: formData.get('description'),
-      videoUrl: formData.get('videoUrl') || undefined,
+      difficulty,
+      baseTempo: useTempo ? (Number(baseTempo) || 60) : 0,
+      targetTempo: useTempo ? targetTempo : '',
+      category,
+      description: description.trim(),
+      videoUrl: newExerciseType === 'video' ? videoUrl.trim() || undefined : undefined,
     };
-
-    if (!data.name || !data.duration || !data.sets) {
-      showToast(t('exercise.fillRequired'), 'warning');
-      return;
-    }
-
-    if (editingExercise) {
-      updateExercise(editingExercise, data);
-    } else {
-      createExercise(data);
-    }
+    if (editing) updateExercise(editing, data);
+    else createExercise(data);
     close();
   };
 
-  return (
-    <div className="fixed inset-0 bg-white dark:bg-gray-800 z-50 flex flex-col max-w-md sm:max-w-lg md:max-w-2xl landscape:max-w-2xl mx-auto h-screen" role="dialog" aria-modal="true">
-      <div className="flex-shrink-0 bg-gradient-to-r from-purple-600 to-purple-800 text-white p-4 shadow-lg" style={{paddingTop: 'calc(env(safe-area-inset-top, 12px) + 0.5rem)'}}>
-        <div className="flex items-center justify-between">
-          <button
-            onClick={close}
-            className="flex items-center gap-2 text-white hover:bg-white/20 px-3 py-2 rounded-lg transition-colors"
-          >
-            <span className="text-xl">←</span>
-            <span className="font-medium">{t('exercise.back')}</span>
-          </button>
-          <h2 className="text-lg font-bold">{editingExercise ? t('exercise.edit') : t('exercise.new')}</h2>
-          <div className="w-20"></div>
-        </div>
+  const next = () => {
+    if (step === 1 && nameMissing()) return;
+    setStep(step + 1);
+  };
+
+  // ----- Blocs (une étape chacun à la création) -----
+  const whatBlock = (
+    <>
+      <div>
+        <label htmlFor="exercise-name" className={LABEL_CLASS}>{t('exercise.name')}</label>
+        <input
+          id="exercise-name"
+          name="name"
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (editing) save(); else next(); } }}
+          className={`${INPUT_CLASS} text-lg`}
+          placeholder={t('exercise.namePlaceholder')}
+          autoFocus={!editing}
+        />
       </div>
-      
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          saveExercise(e.target);
-        }}
-        className="flex-1 flex flex-col min-h-0"
-      >
-        <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gradient-to-br from-purple-50 to-blue-50 dark:from-gray-900 dark:to-gray-950" style={{overflowY: 'scroll', WebkitOverflowScrolling: 'touch'}}>
-          <div className="bg-yellow-50 dark:bg-yellow-900/30 border-2 border-yellow-300 dark:border-yellow-600 rounded-xl p-3 mb-2">
-            <p className="text-sm text-yellow-800 dark:text-yellow-300 font-medium">⚠️ {t('exercise.requiredFields')}</p>
+      <ChoiceChips
+        label={t('exercise.category')}
+        options={EXERCISE_CATEGORIES.map(cat => ({ value: cat, label: translateCategory(cat) }))}
+        value={category}
+        onChange={setCategory}
+      />
+    </>
+  );
+
+  const howBlock = (
+    <>
+      <div>
+        <ChoiceChips
+          label={t('exercise.duration')}
+          options={[
+            ...DURATION_CHOICES.map(min => ({ value: min, label: `${min} min` })),
+            { value: 'other', label: t('exercise.durationOther') },
+          ]}
+          value={customDuration ? 'other' : duration}
+          onChange={(value) => {
+            if (value === 'other') setCustomDuration(true);
+            else { setCustomDuration(false); setDuration(value); }
+          }}
+        />
+        {customDuration && (
+          <div className="mt-4">
+            <NumberStepper id="exercise-duration" label={t('exercise.durationMinutes')} value={duration} onChange={setDuration} min={1} max={60} unit="min" />
           </div>
-          
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('exercise.name')} *</label>
+        )}
+      </div>
+
+      <OptionToggle id="exercise-use-sets" label={t('exercise.useSets')} hint={t('exercise.useSetsHint')} checked={useSets} onChange={setUseSets}>
+        <NumberStepper id="exercise-sets" label={t('exercise.sets')} value={sets} onChange={setSets} min={1} max={20} />
+      </OptionToggle>
+
+      <OptionToggle id="exercise-use-tempo" label={t('exercise.useTempo')} hint={t('exercise.useTempoHint')} checked={useTempo} onChange={setUseTempo}>
+        <NumberStepper id="exercise-base-tempo" label={t('exercise.startTempo')} value={baseTempo} onChange={setBaseTempo} min={20} max={300} step={5} unit="BPM" />
+        <div>
+          <label htmlFor="target-tempo" className={LABEL_CLASS}>{t('exercise.targetTempoOptional')}</label>
+          <input
+            id="target-tempo"
+            name="targetTempo"
+            type="number"
+            inputMode="numeric"
+            min="0"
+            max="300"
+            value={targetTempo}
+            onChange={(e) => setTargetTempo(e.target.value)}
+            className={`${INPUT_CLASS} max-w-[10rem]`}
+            placeholder="120"
+          />
+        </div>
+      </OptionToggle>
+
+      <ChoiceChips
+        label={t('exercise.level')}
+        options={DIFFICULTIES.map(d => ({ value: d.value, label: t(d.key) }))}
+        value={difficulty}
+        onChange={setDifficulty}
+      />
+    </>
+  );
+
+  const helpBlock = (
+    <>
+      <div>
+        <label htmlFor="exercise-description" className={LABEL_CLASS}>{t('exercise.instructions')}</label>
+        <textarea
+          id="exercise-description"
+          name="description"
+          rows="3"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          className={INPUT_CLASS}
+          placeholder={t('exercise.instructionsPlaceholder')}
+        />
+      </div>
+
+      <div>
+        <ChoiceChips
+          label={t('exercise.attach')}
+          options={[
+            { value: 'none', label: t('exercise.none') },
+            { value: 'video', label: t('exercise.video') },
+            { value: 'file', label: t('exercise.file') },
+          ]}
+          value={newExerciseType || 'none'}
+          onChange={(value) => { setNewExerciseType(value); setUploadedFile(null); }}
+        />
+        {newExerciseType === 'video' && (
+          <div className="mt-4">
+            <label htmlFor="exercise-video" className={LABEL_CLASS}>{t('exercise.youtubeUrl')}</label>
+            <input id="exercise-video" name="videoUrl" type="url" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} className={INPUT_CLASS} placeholder="https://youtube.com/..." />
+          </div>
+        )}
+        {newExerciseType === 'file' && (
+          <div className="mt-4">
+            <label htmlFor="exercise-file" className={LABEL_CLASS}>{t('exercise.importFile')}</label>
             <input
-              type="text"
-              name="name"
-              required
-              defaultValue={exerciseName(editingExercise) || ''}
-              className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-purple-500 dark:focus:ring-purple-400 bg-white dark:bg-gray-800"
-              placeholder={t('exercise.namePlaceholder')}
+              id="exercise-file"
+              type="file"
+              accept={pickerAccept(ATTACHMENT_ACCEPT)}
+              onChange={handleFileUpload}
+              className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700"
             />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('exercise.duration')} *</label>
-              <input
-                type="text"
-                name="duration"
-                required
-                defaultValue={editingExercise?.duration || ''}
-                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-purple-500 dark:focus:ring-purple-400 bg-white dark:bg-gray-800"
-                placeholder={t('exercise.durationPlaceholder')}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('exercise.sets')} *</label>
-              <input
-                type="text"
-                name="sets"
-                required
-                defaultValue={editingExercise?.sets || ''}
-                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-purple-500 dark:focus:ring-purple-400 bg-white dark:bg-gray-800"
-                placeholder={t('exercise.setsPlaceholder')}
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('exercise.attachment')}</label>
-            <div className="flex gap-2">
-              {[
-                { value: 'none', label: t('exercise.none') },
-                { value: 'video', label: t('exercise.video') },
-                { value: 'file', label: t('exercise.file') }
-              ].map(type => (
-                <button
-                  key={type.value}
-                  type="button"
-                  onClick={() => {
-                    setNewExerciseType(type.value);
-                    setUploadedFile(null); // Réinitialiser le fichier lors du changement de type
-                  }}
-                  className={`flex-1 py-2 rounded-xl font-medium transition-colors text-sm ${
-                    newExerciseType === type.value
-                      ? 'bg-purple-600 text-white'
-                      : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600'
-                  }`}
-                >
-                  {type.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {newExerciseType === 'video' && (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('exercise.youtubeUrl')}</label>
-              <input
-                type="url"
-                name="videoUrl"
-                defaultValue={editingExercise?.videoUrl || ''}
-                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-purple-500 dark:focus:ring-purple-400 bg-white dark:bg-gray-800"
-                placeholder="https://youtube.com/..."
-              />
-            </div>
-          )}
-
-          {newExerciseType === 'file' && (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('exercise.importFile')}</label>
-              <input
-                type="file"
-                accept={pickerAccept(ATTACHMENT_ACCEPT)}
-                onChange={handleFileUpload}
-                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-purple-500 dark:focus:ring-purple-400 bg-white dark:bg-gray-800 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-50 dark:bg-purple-900/30 file:text-purple-700 dark:text-purple-300 hover:file:bg-purple-100 dark:bg-purple-900/40"
-              />
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                {t('exercise.acceptedFormats')}
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">{t('exercise.acceptedFormats')}</p>
+            {/* Nouveau fichier choisi, ou fichier déjà joint à l'exercice modifié */}
+            {(uploadedFile || editing?.attachment) && (
+              <p className="text-sm text-green-600 dark:text-green-400 mt-2 flex items-center gap-2">
+                <Check aria-hidden="true" className="w-4 h-4" />
+                {t('exercise.fileAdded', { name: (uploadedFile ?? editing.attachment).name })}
               </p>
-              {/* Nouveau fichier choisi, ou fichier déjà joint à l'exercice modifié */}
-              {(uploadedFile || editingExercise?.attachment) && (
-                <p className="text-sm text-green-600 dark:text-green-400 mt-2 flex items-center gap-2">
-                  <Check className="w-4 h-4" />
-                  {t('exercise.fileAdded', { name: (uploadedFile ?? editingExercise.attachment).name })}
-                </p>
-              )}
-            </div>
-          )}
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('exercise.difficulty')} *</label>
-            <select
-              name="difficulty"
-              required
-              defaultValue={editingExercise?.difficulty || 'Débutant'}
-              className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-purple-500 dark:focus:ring-purple-400 bg-white dark:bg-gray-800"
-            >
-              <option value="Débutant">{t('exercise.beginner')}</option>
-              <option value="Intermédiaire">{t('exercise.intermediate')}</option>
-              <option value="Avancé">{t('exercise.advanced')}</option>
-            </select>
+            )}
           </div>
+        )}
+      </div>
+    </>
+  );
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('exercise.category')} *</label>
-            <select
-              name="category"
-              required
-              defaultValue={editingExercise?.category || EXERCISE_CATEGORIES[0]}
-              className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-purple-500 dark:focus:ring-purple-400 bg-white dark:bg-gray-800"
-            >
-              {EXERCISE_CATEGORIES.map(cat => (
-                <option key={cat} value={cat}>{translateCategory(cat)}</option>
-              ))}
-            </select>
-          </div>
+  if (editing) {
+    return (
+      <FormShell
+        title={t('exercise.edit')}
+        onBack={close}
+        footer={<StepFooter step={1} total={1} submitLabel={t('exercise.saveChanges')} onSubmit={save} />}
+      >
+        <section className="space-y-5"><SectionTitle>{t('exercise.stepWhat')}</SectionTitle>{whatBlock}</section>
+        <section className="space-y-5"><SectionTitle>{t('exercise.stepHow')}</SectionTitle>{howBlock}</section>
+        <section className="space-y-5"><SectionTitle>{t('exercise.stepHelp')}</SectionTitle>{helpBlock}</section>
+      </FormShell>
+    );
+  }
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              {t('exercise.baseTempo')} *
-              <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">({t('exercise.baseTempoHint')})</span>
-            </label>
-            <input
-              type="number"
-              name="baseTempo"
-              min="0"
-              max="300"
-              required
-              defaultValue={editingExercise?.baseTempo ?? 60}
-              className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-purple-500 dark:focus:ring-purple-400 bg-white dark:bg-gray-800"
-              placeholder="60"
-            />
-          </div>
+  const stepContent = [
+    { title: t('exercise.stepWhat'), block: whatBlock },
+    { title: t('exercise.stepHow'), block: howBlock },
+    { title: t('exercise.stepHelp'), hint: t('common.allOptional'), block: helpBlock },
+  ][step - 1];
 
-          <div>
-            <label htmlFor="target-tempo" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              🎯 {t('exercise.targetTempo')}
-              <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">({t('exercise.targetTempoHint')})</span>
-            </label>
-            <input
-              id="target-tempo"
-              type="number"
-              name="targetTempo"
-              min="0"
-              max="300"
-              defaultValue={editingExercise?.targetTempo || ''}
-              className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-purple-500 dark:focus:ring-purple-400 bg-white dark:bg-gray-800"
-              placeholder="120"
-            />
-          </div>
-
-          <div className="pb-4">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('exercise.description')} *</label>
-            <textarea
-              name="description"
-              required
-              rows="3"
-              defaultValue={exerciseDescription(editingExercise) || ''}
-              className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-purple-500 dark:focus:ring-purple-400 bg-white dark:bg-gray-800"
-              placeholder={t('exercise.descriptionPlaceholder')}
-            />
-          </div>
-        </div>
-
-        <div className="flex-shrink-0 border-t-2 border-gray-200 dark:border-gray-700 p-4 bg-white dark:bg-gray-800 shadow-2xl">
-          <button
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-
-              const form = e.target.closest('form');
-              if (form) saveExercise(form);
-            }}
-            className="w-full bg-gradient-to-r from-purple-600 to-purple-700 text-white py-4 rounded-xl font-bold shadow-lg hover:shadow-xl transition-all text-lg"
-          >
-            {editingExercise ? `✓ ${t('exercise.saveChanges')}` : `✓ ${t('exercise.create')}`}
-          </button>
-        </div>
-      </form>
-    </div>
+  return (
+    <FormShell
+      title={t('exercise.new')}
+      onBack={back}
+      footer={(
+        <StepFooter
+          step={step}
+          total={STEPS}
+          onPrevious={() => setStep(step - 1)}
+          onNext={next}
+          submitLabel={t('exercise.create')}
+          onSubmit={save}
+        />
+      )}
+    >
+      <StepHeader step={step} total={STEPS} title={stepContent.title} hint={stepContent.hint} />
+      <div className="space-y-5">{stepContent.block}</div>
+    </FormShell>
   );
 };
 

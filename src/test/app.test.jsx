@@ -210,27 +210,48 @@ describe('MyMusicCoach', () => {
     await user.click(nav('Library'));
     await user.click(screen.getByRole('button', { name: /^My exercises/ }));
     await user.click(screen.getByRole('button', { name: 'Create an exercise' }));
+    // Étape 1 : le nom est obligatoire
+    expect(screen.getByText('Step 1 of 3')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: /^Next/ }));
+    expect(screen.getByText('Give the exercise a name.')).toBeTruthy();
     await user.type(field('name'), 'Major scales');
-    await user.type(field('duration'), '10');
-    await user.type(field('sets'), '5');
+    await user.click(screen.getByRole('button', { name: 'Scales' }));
+    await user.click(screen.getByRole('button', { name: /^Next/ }));
+    // Étape 2 : durée en pastilles, séries en option
+    await user.click(screen.getByRole('button', { name: '15 min' }));
+    await user.click(screen.getByRole('button', { name: '10 min' }));
+    expect(screen.queryByLabelText('Sets')).toBeNull();
+    await user.click(screen.getByLabelText(/Repeat in sets/));
+    await user.click(screen.getByRole('button', { name: 'More: Sets' }));
+    await user.click(screen.getByRole('button', { name: 'More: Sets' }));
+    await user.click(screen.getByRole('button', { name: /^Next/ }));
+    // Étape 3 : facultative
     await user.type(field('description'), 'Two octaves');
     await user.click(screen.getByRole('button', { name: /Create exercise/ }));
 
     expect(await screen.findByText('Major scales')).toBeTruthy();
     expect(screen.getByText('5 sets')).toBeTruthy();
     const exercises = await stored('mmc_exercises', (list) => list?.length === 3);
-    expect(exercises[2]).toMatchObject({ id: 3, name: 'Major scales', duration: '10 min', sets: '5 séries' });
+    expect(exercises[2]).toMatchObject({
+      id: 3, name: 'Major scales', duration: '10 min', sets: '5 séries', category: 'Gammes', baseTempo: 0, description: 'Two octaves',
+    });
 
     // Nouvelle session contenant cet exercice
     await user.click(screen.getByRole('button', { name: 'Back to the library' }));
     await user.click(screen.getByRole('button', { name: /^My sessions/ }));
     await user.click(screen.getByRole('button', { name: 'Create a session' }));
     await user.type(field('name'), 'My routine');
-    await user.type(field('duration'), '20 min');
-    await user.type(field('category'), 'Scales');
+    await user.click(screen.getByRole('button', { name: /^Next/ }));
+    // Rien de coché : on ne passe pas
+    await user.click(screen.getByRole('button', { name: /^Next/ }));
+    expect(screen.getByText('Pick at least one exercise or piece.')).toBeTruthy();
     await user.click(screen.getByRole('checkbox', { name: /Major scales/ }));
+    await user.click(screen.getByRole('button', { name: /^Next/ }));
+    expect(screen.getByText('Estimated time: 10 min')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: /Create session/ }));
     expect(await screen.findByText('My routine')).toBeTruthy();
+    const created = await stored('mmc_workouts', (list) => list?.length === 3);
+    expect(created[2]).toMatchObject({ name: 'My routine', exercises: [3], duration: '10 min', category: 'Gammes' });
 
     // Programmation tous les lundis (semaine type)
     await user.click(nav('Home'));
@@ -574,26 +595,26 @@ describe('MyMusicCoach', () => {
     await user.click(screen.getByRole('button', { name: /^My sessions/ }));
     await user.click(screen.getByRole('button', { name: 'Create a session' }));
     await user.type(field('name'), 'Filtered routine');
-    await user.type(field('duration'), '20 min');
-    await user.type(field('category'), 'Mixed');
+    await user.click(screen.getByRole('button', { name: /^Next/ }));
 
     // Exercices : une technique cochée, puis filtre Rythme
     await user.click(screen.getByRole('checkbox', { name: /Spider walk/ }));
     const exerciseFilters = screen.getByRole('group', { name: 'Filter exercises by category' });
     expect(within(exerciseFilters).getAllByRole('button').map(b => b.textContent)).toEqual(['All', 'Technique (2)', 'Rhythm (1)']);
     await user.click(within(exerciseFilters).getByRole('button', { name: 'Rhythm (1)' }));
-    expect(row('Spider walk').className).toMatch(/\bhidden\b/);
-    expect(row('Funk groove').className).not.toMatch(/\bhidden\b/);
+    expect(screen.queryByRole('checkbox', { name: /Spider walk/ })).toBeNull();
+    expect(row('Funk groove')).toBeTruthy();
     await user.click(screen.getByRole('checkbox', { name: /Funk groove/ }));
     expect(screen.getByText('2 selected')).toBeTruthy();
 
     // Morceaux : filtre par statut
     const pieceFilters = screen.getByRole('group', { name: 'Filter pieces by status' });
     await user.click(within(pieceFilters).getByRole('button', { name: 'To learn (1)' }));
-    expect(row('Romance').className).toMatch(/\bhidden\b/);
+    expect(screen.queryByRole('checkbox', { name: /Romance/ })).toBeNull();
     await user.click(screen.getByRole('checkbox', { name: /Asturias/ }));
 
     // Les exercices masqués par le filtre restent dans la session
+    await user.click(screen.getByRole('button', { name: /^Next/ }));
     await user.click(screen.getByRole('button', { name: /Create session/ }));
     const workouts = await stored('mmc_workouts', (list) => list?.some(w => w.name === 'Filtered routine'));
     expect(workouts.find(w => w.name === 'Filtered routine')).toMatchObject({ exercises: [1, 3], pieces: [2] });
@@ -612,10 +633,11 @@ describe('MyMusicCoach', () => {
     await user.click(screen.getByRole('button', { name: /^My sessions/ }));
     await user.click(screen.getByRole('button', { name: 'Create a session' }));
     await user.type(field('name'), 'Piece routine');
-    await user.type(field('duration'), '20 min');
-    await user.type(field('category'), 'Pieces');
+    await user.click(screen.getByRole('button', { name: /^Next/ }));
     await user.click(screen.getByRole('checkbox', { name: /Technical warm-up/ }));
     await user.click(screen.getByRole('checkbox', { name: /Romance/ }));
+    await user.click(screen.getByRole('button', { name: /^Next/ }));
+    expect(screen.getByText('Estimated time: 15 min')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: /Create session/ }));
     const workouts = await stored('mmc_workouts', (list) => list?.some(w => w.name === 'Piece routine'));
     expect(workouts.find(w => w.name === 'Piece routine')).toMatchObject({ exercises: [1], pieces: [1] });
@@ -1149,8 +1171,8 @@ describe('MyMusicCoach', () => {
     await user.click(screen.getByRole('button', { name: /^My exercises/ }));
     await user.click(screen.getByRole('button', { name: 'Create an exercise' }));
     await user.type(field('name'), 'Sight reading');
-    await user.type(field('duration'), '10');
-    await user.type(field('sets'), '1');
+    await user.click(screen.getByRole('button', { name: /^Next/ }));
+    await user.click(screen.getByRole('button', { name: /^Next/ }));
     await user.type(field('description'), 'Page 12');
     await user.click(screen.getByRole('button', { name: 'File' }));
     const pdf = new File(['%PDF-1.4 test'], 'etude.pdf', { type: 'application/pdf' });
@@ -1174,9 +1196,9 @@ describe('MyMusicCoach', () => {
     await user.click(screen.getByRole('button', { name: /^My sessions/ }));
     await user.click(screen.getByRole('button', { name: 'Create a session' }));
     await user.type(field('name'), 'Reading');
-    await user.type(field('duration'), '10 min');
-    await user.type(field('category'), 'Theory');
+    await user.click(screen.getByRole('button', { name: /^Next/ }));
     await user.click(screen.getByRole('checkbox', { name: /Sight reading/ }));
+    await user.click(screen.getByRole('button', { name: /^Next/ }));
     await user.click(screen.getByRole('button', { name: /Create session/ }));
 
     let downloadedHref = null;
@@ -1449,6 +1471,76 @@ describe('MyMusicCoach', () => {
       const day = screen.getByRole('dialog', { name: 'Wednesday, October 14' });
       expect(within(day).queryByRole('button', { name: /^Log session/ })).toBeNull();
       expect(within(day).queryByLabelText('Log another session')).toBeNull();
+    });
+  });
+  describe('formulaires par étapes', () => {
+    it("règle l'ordre de jeu d'une session, ajoute des objectifs, puis la modifie sur une seule page", async () => {
+      const { user, container } = await startApp();
+      const field = (name) => container.querySelector(`[name="${name}"]`);
+      await user.click(nav('Library'));
+      await user.click(screen.getByRole('button', { name: /^My sessions/ }));
+      await user.click(screen.getByRole('button', { name: 'Create a session' }));
+      await user.type(field('name'), 'Order test');
+      await user.click(screen.getByRole('button', { name: /^Next/ }));
+      // Coché dans cet ordre : rythme puis échauffement
+      await user.click(screen.getByRole('checkbox', { name: /Rhythm exercise/ }));
+      await user.click(screen.getByRole('checkbox', { name: /Technical warm-up/ }));
+      await user.click(screen.getByRole('button', { name: /^Next/ }));
+      const order = () => within(within(screen.getByRole('dialog')).getByRole('list')).getAllByRole('listitem').map(li => li.textContent);
+      expect(order()[0]).toMatch(/Rhythm exercise/);
+      await user.click(screen.getByRole('button', { name: 'Move up: Technical warm-up' }));
+      expect(order()[0]).toMatch(/Technical warm-up/);
+      await user.click(screen.getByLabelText(/Add goals/));
+      await user.type(screen.getByLabelText(/7-day goal/), 'Play cleanly');
+      // Le retour d'étape garde les choix
+      await user.click(screen.getByRole('button', { name: 'Previous' }));
+      expect(screen.getByRole('checkbox', { name: /Rhythm exercise/ }).checked).toBe(true);
+      await user.click(screen.getByRole('button', { name: /^Next/ }));
+      await user.click(screen.getByRole('button', { name: /Create session/ }));
+      const workouts = await stored('mmc_workouts', (list) => list?.length === 3);
+      expect(workouts[2]).toMatchObject({ name: 'Order test', exercises: [1, 2], shortTermGoal: 'Play cleanly', duration: '13 min' });
+
+      // Modification : tout sur une page, retrait d'un exercice
+      await user.click(screen.getByRole('button', { name: 'More options: Order test' }));
+      await user.click(screen.getByRole('menuitem', { name: 'Edit' }));
+      expect(screen.getByRole('heading', { name: 'Edit session' })).toBeTruthy();
+      expect(screen.queryByText(/^Step /)).toBeNull();
+      await user.click(screen.getByRole('button', { name: 'Remove: Rhythm exercise' }));
+      await user.click(screen.getByRole('button', { name: /Save/ }));
+      await stored('mmc_workouts', (list) => list?.[2]?.exercises?.join(',') === '1');
+    });
+
+    it("crée un exercice au métronome, et retrouve ses options en le modifiant", async () => {
+      const { user, container } = await startApp();
+      const field = (name) => container.querySelector(`[name="${name}"]`);
+      await user.click(nav('Library'));
+      await user.click(screen.getByRole('button', { name: /^My exercises/ }));
+      await user.click(screen.getByRole('button', { name: 'Create an exercise' }));
+      await user.type(field('name'), 'Tremolo');
+      await user.click(screen.getByRole('button', { name: /^Next/ }));
+      await user.click(screen.getByRole('button', { name: 'Other' }));
+      const minutes = screen.getByLabelText('Duration in minutes');
+      await user.clear(minutes);
+      await user.type(minutes, '25');
+      await user.click(screen.getByLabelText(/Practise with the metronome/));
+      await user.click(screen.getByRole('button', { name: 'More: Starting tempo' }));
+      await user.type(field('targetTempo'), '100');
+      await user.click(screen.getByRole('button', { name: 'Advanced' }));
+      await user.click(screen.getByRole('button', { name: /^Next/ }));
+      await user.click(screen.getByRole('button', { name: /Create exercise/ }));
+      const exercises = await stored('mmc_exercises', (list) => list?.length === 3);
+      expect(exercises[2]).toMatchObject({ name: 'Tremolo', duration: '25 min', sets: '', baseTempo: 65, targetTempo: 100, difficulty: 'Avancé' });
+
+      await user.click(await screen.findByText('Tremolo'));
+      await user.click(screen.getByRole('button', { name: 'More options' }));
+      await user.click(screen.getByRole('button', { name: /Edit exercise/ }));
+      expect(screen.getByLabelText(/Practise with the metronome/).checked).toBe(true);
+      expect(screen.getByLabelText(/Repeat in sets/).checked).toBe(false);
+      expect(screen.getByLabelText('Duration in minutes').value).toBe('25');
+      // Plus de métronome : le tempo n'est plus suivi
+      await user.click(screen.getByLabelText(/Practise with the metronome/));
+      await user.click(screen.getByRole('button', { name: /Save changes/ }));
+      await stored('mmc_exercises', (list) => list?.[2]?.baseTempo === 0);
     });
   });
 });

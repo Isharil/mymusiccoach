@@ -20,7 +20,8 @@ Application mobile et web pour accompagner les musiciens dans leur pratique quot
 - **Corbeille** : les exercices et sessions supprimés se restaurent depuis la corbeille
 
 ### Exercices
-- **Création d'exercices personnalisés** : Nom, durée, séries, difficulté, catégorie
+- **Création d'exercices en 3 étapes** : seul le nom est obligatoire ; durée en un geste, séries et métronome en options à cocher, consignes et pièce jointe facultatives
+- **Création de sessions en 3 étapes** : nom, exercices et morceaux cochés dans l'ordre de jeu (réglable avec des flèches), durée calculée et objectifs facultatifs
 - **Catégories** : Technique, Gammes, Rythme, Théorie, Morceaux, Improvisation
 - **Niveaux de difficulté** : Débutant, Intermédiaire, Avancé
 - **Pièces jointes** : vidéo YouTube intégrée, ou fichier (PDF, image, Guitar Pro, MusicXML, audio) ; les PDF s'affichent dans l'app, avec zoom
