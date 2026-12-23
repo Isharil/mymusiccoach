@@ -8,6 +8,7 @@ Application mobile et web pour accompagner les musiciens dans leur pratique quot
 - **Calendrier** : une semaine type qui se répète, des jours modifiables un par un, la semaine en cours sur l'accueil et le mois entier d'un geste, avec les jours pratiqués
 - **Accueil en 4 blocs** : « Aujourd'hui » (sessions prévues, morceaux à travailler, noter ce qu'on a joué), le planning, les outils et la progression de la semaine
 - **Pratique libre** : Démarrez n'importe quelle session depuis la bibliothèque, ou notez une pratique hors planning (morceau, impro, jam...)
+- **Pratique oubliée** : touchez un jour passé du calendrier pour noter après coup une session (ex. travaillée en cours) en cochant les exercices faits, ou une pratique libre ; ce qui a été enregistré se corrige au même endroit
 - **Temps de pratique** : Durée mesurée et modifiable à la fin de chaque session
 - **Suivi de progression** : Marquez les exercices comme complétés ou sautés
 - **Chronomètre intégré** : Timer par exercice avec Wake Lock (continue même si l'écran s'éteint)

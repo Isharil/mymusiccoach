@@ -77,7 +77,14 @@
     "modifiedDay": "Changed for this day only.",
     "resetDay": "Back to the weekly plan",
     "legendPlanned": "Planned session",
-    "plannedCount": "{count} planned session | {count} planned sessions"
+    "plannedCount": "{count} planned session | {count} planned sessions",
+    "logSession": "Log",
+    "logSessionNamed": "Log session: {name}",
+    "logTitle": "Log practice",
+    "logHint": "Forgot to log your practice that day (a lesson, for example)? Add it here.",
+    "logOther": "Log another session",
+    "logFree": "Log free practice",
+    "editPracticed": "Edit: {name}"
   },
   "workout": {
     "new": "New session",
@@ -550,11 +557,16 @@
     "mediumTermShort": "28d"
   },
   "editSession": {
-    "hint": "Tap an exercise to see its details, change its status or add a tempo.",
+    "hint": "Mark each exercise as completed or skipped. \"Open\" shows its details.",
     "markSkipped": "Mark as skipped",
     "markCompleted": "Mark as completed",
     "skipped": "Skipped",
-    "completed": "Completed"
+    "completed": "Completed",
+    "logTitle": "Log a session",
+    "logHint": "Mark what you worked on that day, then enter the duration if you know it.",
+    "saveLog": "Save session",
+    "nothingDone": "Mark at least one exercise as completed, or enter a duration.",
+    "logged": "Session saved!"
   },
   "examples": {
     "exercise1Name": "Technical warm-up",

@@ -77,7 +77,14 @@
     "modifiedDay": "Modificado solo para este día.",
     "resetDay": "Volver a la semana tipo",
     "legendPlanned": "Sesión prevista",
-    "plannedCount": "{count} sesión prevista | {count} sesiones previstas"
+    "plannedCount": "{count} sesión prevista | {count} sesiones previstas",
+    "logSession": "Anotar",
+    "logSessionNamed": "Anotar la sesión: {name}",
+    "logTitle": "Anotar una práctica",
+    "logHint": "¿Olvidaste anotar tu práctica ese día (una clase, por ejemplo)? Añádela aquí.",
+    "logOther": "Anotar otra sesión",
+    "logFree": "Anotar una práctica libre",
+    "editPracticed": "Editar: {name}"
   },
   "workout": {
     "new": "Nueva sesión",
@@ -550,11 +557,16 @@
     "mediumTermShort": "28 d"
   },
   "editSession": {
-    "hint": "Toca un ejercicio para ver sus detalles, cambiar su estado o añadir un tempo.",
+    "hint": "Marca cada ejercicio como hecho u omitido. «Abrir» muestra sus detalles.",
     "markSkipped": "Marcar como saltado",
     "markCompleted": "Marcar como completado",
     "skipped": "Saltado",
-    "completed": "Completado"
+    "completed": "Completado",
+    "logTitle": "Anotar una sesión",
+    "logHint": "Marca lo que trabajaste ese día y, si la sabes, indica la duración.",
+    "saveLog": "Guardar la sesión",
+    "nothingDone": "Marca al menos un ejercicio como hecho o indica una duración.",
+    "logged": "¡Sesión guardada!"
   },
   "examples": {
     "exercise1Name": "Calentamiento técnico",

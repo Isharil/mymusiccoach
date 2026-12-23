@@ -77,7 +77,14 @@
     "modifiedDay": "Nur für diesen Tag geändert.",
     "resetDay": "Zurück zum Wochenplan",
     "legendPlanned": "Geplante Session",
-    "plannedCount": "{count} geplante Session | {count} geplante Sessions"
+    "plannedCount": "{count} geplante Session | {count} geplante Sessions",
+    "logSession": "Eintragen",
+    "logSessionNamed": "Session eintragen: {name}",
+    "logTitle": "Üben eintragen",
+    "logHint": "Vergessen, dein Üben an diesem Tag einzutragen (zum Beispiel eine Unterrichtsstunde)? Trage es hier nach.",
+    "logOther": "Andere Session eintragen",
+    "logFree": "Freies Üben eintragen",
+    "editPracticed": "Bearbeiten: {name}"
   },
   "workout": {
     "new": "Neue Session",
@@ -550,11 +557,16 @@
     "mediumTermShort": "28 T."
   },
   "editSession": {
-    "hint": "Tippe auf eine Übung, um Details zu sehen, den Status zu ändern oder ein Tempo hinzuzufügen.",
+    "hint": "Markiere jede Übung als erledigt oder übersprungen. „Öffnen“ zeigt die Details.",
     "markSkipped": "Als übersprungen markieren",
     "markCompleted": "Als erledigt markieren",
     "skipped": "Übersprungen",
-    "completed": "Erledigt"
+    "completed": "Erledigt",
+    "logTitle": "Session eintragen",
+    "logHint": "Markiere, woran du an diesem Tag gearbeitet hast, und gib die Dauer an, wenn du sie kennst.",
+    "saveLog": "Session speichern",
+    "nothingDone": "Markiere mindestens eine Übung als erledigt oder gib eine Dauer an.",
+    "logged": "Session gespeichert!"
   },
   "examples": {
     "exercise1Name": "Technisches Aufwärmen",

@@ -20,7 +20,7 @@ const FreePracticeModal = () => {
   const draft = freePracticeDraft; // nouvelle entrée pré-remplie (ex. morceau travaillé)
   const today = toLocalDateStr(new Date());
   const [name, setName] = useState(editing?.workoutName ?? draft?.name ?? '');
-  const [date, setDate] = useState(editing?.date ?? today);
+  const [date, setDate] = useState(editing?.date ?? draft?.date ?? today);
   const [duration, setDuration] = useState(editing?.durationMinutes ? String(editing.durationMinutes) : '20');
   const [category, setCategory] = useState(editing?.category ?? draft?.category ?? '');
   const [note, setNote] = useState(editing?.note ?? '');

@@ -664,7 +664,7 @@ describe('MyMusicCoach', () => {
     await user.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
     expect(screen.getByRole('heading', { name: 'Edit session' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Practiced/ }).getAttribute('aria-pressed')).toBe('true');
-    await user.click(screen.getByRole('button', { name: /Skipped/ }));
+    await user.click(screen.getByRole('button', { name: 'Skipped' }));
     await user.click(screen.getByRole('button', { name: /Save changes/ }));
     const edited = await stored('mmc_sessionHistory', (h) => h?.[0]?.pieceProgress?.[1] === 'skipped');
     expect(edited[0]).toMatchObject({ completed: 1, skipped: 1, exerciseProgress: { 1: 'completed' } });
@@ -1016,12 +1016,13 @@ describe('MyMusicCoach', () => {
       await user.click(screen.getByRole('button', { name: /Show week/ }));
       expect(dayButtons()).toHaveLength(7);
 
-      // Un jour passé : pratique affichée, planning non modifiable
+      // Un jour passé : pratique affichée, planning non modifiable, mais on peut y noter une pratique
       await user.click(screen.getByRole('button', { name: /Show month/ }));
       await user.click(screen.getByRole('button', { name: 'Saturday, October 10, Practiced' }));
       const past = screen.getByRole('dialog', { name: 'Saturday, October 10' });
-      expect(within(past).getByText('Jam')).toBeTruthy();
-      expect(within(past).queryByRole('combobox')).toBeNull();
+      expect(within(past).queryByLabelText('Add a session')).toBeNull();
+      expect(within(past).getByLabelText('Log another session')).toBeTruthy();
+      expect(within(past).getByRole('button', { name: 'Edit: Jam' })).toBeTruthy();
     });
 
     it('modifie un seul jour, puis le ramène à la semaine type', async () => {
@@ -1363,6 +1364,91 @@ describe('MyMusicCoach', () => {
       expect(screen.getByRole('button', { name: /^Tuner/ })).toBeTruthy();
       await user.click(screen.getByRole('button', { name: /^My progress/ }));
       expect(screen.getByRole('heading', { name: 'Statistics' })).toBeTruthy();
+    });
+  });
+  describe('pratique oubliée', () => {
+    const openDay = async (user, name) => {
+      await user.click(screen.getByRole('button', { name: /Show month/ }));
+      await user.click(screen.getByRole('button', { name }));
+    };
+
+    it("note après coup la session prévue d'un jour passé, puis la corrige", async () => {
+      await set('mmc_pieces', [{ id: 1, title: 'Romance', status: 'learning', lastPracticedAt: '2026-10-01', tempoHistory: [] }]);
+      await set('mmc_workouts', [
+        { id: 1, name: 'Lesson', duration: '20 min', category: 'Technique', exercises: [1, 2], pieces: [1] },
+      ]);
+      const { user } = await startApp();
+
+      await openDay(user, /^Friday, October 9/);
+      const day = screen.getByRole('dialog', { name: 'Friday, October 9' });
+      await user.click(within(day).getByRole('button', { name: 'Log session: Lesson' }));
+
+      const log = screen.getByRole('dialog', { name: 'Log a session' });
+      // Rien de marqué ni de durée : refusé
+      await user.click(within(log).getByRole('button', { name: 'Save session' }));
+      expect(screen.getByText('Mark at least one exercise as completed, or enter a duration.')).toBeTruthy();
+
+      await user.click(within(log).getByRole('button', { name: 'Completed : Technical warm-up' }));
+      await user.click(within(log).getByRole('button', { name: 'Skipped : Rhythm exercise' }));
+      await user.click(within(log).getByRole('button', { name: 'Practiced' }));
+      await user.click(within(log).getByRole('button', { name: 'Save session' }));
+
+      const history = await stored('mmc_sessionHistory', (h) => h?.length === 1);
+      expect(history[0]).toMatchObject({
+        date: '2026-10-09', workoutId: 1, workoutName: 'Lesson', completed: 2, skipped: 1, total: 3,
+        exerciseProgress: { 1: 'completed', 2: 'skipped' }, pieceProgress: { 1: 'completed' },
+        durationMinutes: 5, // durée prévue des exercices validés
+      });
+      expect(history[0].time).toBeUndefined();
+      await stored('mmc_pieces', (list) => list?.[0]?.lastPracticedAt === '2026-10-09');
+
+      // Le jour est maintenant pratiqué ; la session se corrige depuis le calendrier
+      await user.click(screen.getByRole('button', { name: /^Friday, October 9, .*Practiced/ }));
+      const practicedDay = screen.getByRole('dialog', { name: 'Friday, October 9' });
+      expect(within(practicedDay).queryByRole('button', { name: 'Log session: Lesson' })).toBeNull();
+      await user.click(within(practicedDay).getByRole('button', { name: 'Edit: Lesson' }));
+      expect(screen.getByRole('heading', { name: 'Edit session' })).toBeTruthy();
+      await user.click(screen.getByRole('button', { name: 'Completed : Rhythm exercise' }));
+      const duration = document.querySelector('#edit-session-duration');
+      await user.clear(duration);
+      await user.type(duration, '60');
+      await user.click(screen.getByRole('button', { name: /Save changes/ }));
+      const edited = await stored('mmc_sessionHistory', (h) => h?.[0]?.durationMinutes === 60);
+      expect(edited[0]).toMatchObject({ completed: 3, skipped: 0, exerciseProgress: { 1: 'completed', 2: 'completed' } });
+    });
+
+    it("note une autre session ou une pratique libre un jour sans rien de prévu, à sa place dans l'historique", async () => {
+      await set('mmc_sessionHistory', [
+        { id: 1, date: '2026-10-11', time: '09:00', workoutId: 1, workoutName: 'Beginner routine', completed: 2, skipped: 0, total: 2, durationMinutes: 20 },
+      ]);
+      const { user } = await startApp();
+
+      await openDay(user, /^Saturday, October 10/);
+      let day = screen.getByRole('dialog', { name: 'Saturday, October 10' });
+      expect(within(day).getByText(/Forgot to log your practice/)).toBeTruthy();
+      await user.selectOptions(within(day).getByLabelText('Log another session'), '2');
+      const log = screen.getByRole('dialog', { name: 'Log a session' });
+      expect(within(log).getByText('Blues improvisation')).toBeTruthy();
+      const duration = log.querySelector('#edit-session-duration');
+      await user.type(duration, '40');
+      await user.click(within(log).getByRole('button', { name: 'Save session' }));
+      const history = await stored('mmc_sessionHistory', (h) => h?.length === 2);
+      expect(history[0]).toMatchObject({ date: '2026-10-10', workoutId: 2, completed: 0, durationMinutes: 40 });
+
+      // Pratique libre datée du jour choisi
+      await user.click(screen.getByRole('button', { name: /^Saturday, October 10/ }));
+      day = screen.getByRole('dialog', { name: 'Saturday, October 10' });
+      await user.click(within(day).getByRole('button', { name: 'Log free practice' }));
+      const free = screen.getByRole('dialog', { name: 'Free practice' });
+      expect(within(free).getByLabelText('Date').value).toBe('2026-10-10');
+    });
+
+    it('ne propose pas de noter une pratique un jour à venir', async () => {
+      const { user } = await startApp();
+      await user.click(screen.getByRole('button', { name: /^Wednesday, October 14/ }));
+      const day = screen.getByRole('dialog', { name: 'Wednesday, October 14' });
+      expect(within(day).queryByRole('button', { name: /^Log session/ })).toBeNull();
+      expect(within(day).queryByLabelText('Log another session')).toBeNull();
     });
   });
 });

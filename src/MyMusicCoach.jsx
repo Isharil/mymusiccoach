@@ -13,7 +13,7 @@ import { DEFAULT_SETTINGS, DEFAULT_EXERCISES, DEFAULT_WORKOUTS, DEFAULT_SCHEDULE
 import { getDayKey, normalizeDate } from './utils/practiceStats';
 import { getScheduledWorkoutIds, isWeekSchedule, normalizeSchedule, removeWorkoutFromSchedule as withoutWorkout } from './utils/schedule';
 import { maxIdOf, normalizeExerciseFields } from './utils/exercises';
-import { changePieceStatus, PIECE_PROGRESS_PREFIX, recordPiecePractice } from './utils/repertoire';
+import { changePieceStatus, PIECE_PROGRESS_PREFIX, recordPiecePractice, workoutPieces } from './utils/repertoire';
 import { elapsedMinutes, formatMinutes, parseMinutesInput, plannedMinutes } from './utils/practiceTime';
 import { parseBackup } from './utils/backup';
 import { ATTACHMENT_EXTENSIONS, hasExtension } from './utils/tabFiles';
@@ -635,7 +635,14 @@ const MyMusicCoach = () => {
     setEditingSessionDuration(session.durationMinutes ? String(session.durationMinutes) : '');
   };
 
-  // Fonction pour sauvegarder les modifications d'une session
+  // Noter après coup une session qui n'a pas été lancée (ex. travaillée en cours), à la date choisie
+  const startLogSession = (workout, date) => {
+    setEditingSession({ isNew: true, date, workoutId: workout.id, workoutName: workoutName(workout) });
+    setEditingSessionProgress({});
+    setEditingSessionDuration('');
+  };
+
+  // Fonction pour sauvegarder les modifications d'une session (ou la session notée après coup)
   const updateSession = () => {
     if (!editingSession) return;
 
@@ -654,6 +661,41 @@ const MyMusicCoach = () => {
       if (key.startsWith(PIECE_PROGRESS_PREFIX)) pieceProgress[key.slice(PIECE_PROGRESS_PREFIX.length)] = status;
       else exerciseProgress[key] = status;
     });
+
+    if (editingSession.isNew) {
+      const workout = workouts.find(w => w.id === editingSession.workoutId);
+      const completedExercises = Object.keys(exerciseProgress).filter(id => exerciseProgress[id] === 'completed').map(Number);
+      const durationMinutes = parseMinutesInput(editingSessionDuration) ?? plannedMinutes(completedExercises, exercises);
+      if (completed === 0 && !durationMinutes) {
+        showToast(t('editSession.nothingDone'), 'warning');
+        return;
+      }
+      const entry = {
+        id: sessionHistory.reduce((max, s) => Math.max(max, Number(s.id) || 0), 0) + 1,
+        date: editingSession.date,
+        workoutId: editingSession.workoutId,
+        workoutName: editingSession.workoutName,
+        completed,
+        skipped,
+        total: (workout?.exercises.length ?? 0) + workoutPieces(workout, pieces).length,
+        exerciseProgress,
+        ...(Object.keys(pieceProgress).length > 0 && { pieceProgress }),
+        durationMinutes,
+        notes: {},
+        logged: true, // notée après coup, sans heure
+      };
+      setSessionHistory(prev => insertChronologically(prev, entry));
+      // Morceaux travaillés ce jour-là : on ne garde que la séance la plus récente
+      setPieces(prev => prev.map(piece => (
+        pieceProgress[piece.id] === 'completed' && (!piece.lastPracticedAt || entry.date > piece.lastPracticedAt)
+          ? recordPiecePractice(piece, { date: entry.date })
+          : piece
+      )));
+      setEditingSession(null);
+      setEditingSessionProgress({});
+      showToast(t('editSession.logged'), 'success');
+      return;
+    }
 
     const updatedSessions = sessionHistory.map(session => {
       if (session.id === editingSession.id) {
@@ -982,7 +1024,7 @@ const MyMusicCoach = () => {
     setShowExportModal, setShowImportModal, setShowMetronome, setShowPrivacyPolicy, setShowSchedule,
     setTimerFinished, setToasts, setUploadedFile,
     setWorkoutProgress, setWorkouts, settings, shareFile, showAllHistory,
-    showExerciseMenu, showToast, startEditSession, startTimer, startWorkout, stats,
+    showExerciseMenu, showToast, startEditSession, startLogSession, startTimer, startWorkout, stats,
     stopTimer, t, timerActive, timerFinished, timerPaused, timerSeconds, toasts, translateCategory,
     translateDifficulty, updateExercise, updateSession, uploadedFile, workoutName,
     workoutProgress, workouts,

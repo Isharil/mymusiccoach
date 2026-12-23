@@ -247,7 +247,7 @@ const StatsPage = () => {
               <div className="flex justify-between items-start mb-2">
                 <div>
                   <h3 className="font-bold text-gray-900 dark:text-gray-100">{session.workoutName}</h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">{t('common.dateAtTime', { date: formatDisplayDate(session.date), time: session.time })}</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">{session.time ? t('common.dateAtTime', { date: formatDisplayDate(session.date), time: session.time }) : formatDisplayDate(session.date)}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <button

@@ -1,4 +1,4 @@
-import { Check, RotateCcw, X } from 'lucide-react';
+import { Check, ChevronRight, PencilLine, RotateCcw, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useBackHandler } from '../../hooks/useBackHandler';
 import { normalizeDate, toLocalDateStr } from '../../utils/practiceStats';
@@ -7,18 +7,21 @@ import { CENTERED_BOX_CLASS, CENTERED_OVERLAY_CLASS, CENTERED_OVERLAY_STYLE } fr
 
 /**
  * Un jour du calendrier : ce qui a été pratiqué, et les sessions prévues. Les changements ne
- * concernent que ce jour (la semaine type se modifie à part). Les jours passés ne se modifient plus.
+ * concernent que ce jour (la semaine type se modifie à part). Le planning des jours passés ne se
+ * modifie plus, mais on peut y noter une pratique oubliée et corriger ce qui a été enregistré.
  */
 const DayPlanModal = () => {
   const {
-    formatMinutes, planDay: date, schedule, sessionHistory, setPlanDay, setShowSchedule, settings, t,
-    updateSchedule, workoutName, workouts,
+    formatMinutes, openFreePractice, planDay: date, schedule, sessionHistory, setPlanDay, setShowSchedule,
+    settings, startEditSession, startLogSession, t, updateSchedule, workoutName, workouts,
   } = useApp();
   const close = () => setPlanDay(null);
   useBackHandler(close);
 
   const dateStr = toLocalDateStr(date);
-  const isPast = dateStr < toLocalDateStr(new Date());
+  const todayStr = toLocalDateStr(new Date());
+  const isPast = dateStr < todayStr;
+  const canLog = dateStr <= todayStr; // on ne note pas une pratique à l'avance
   const title = date.toLocaleDateString(settings.language || 'en', { weekday: 'long', day: 'numeric', month: 'long' });
 
   // Les sessions archivées ou supprimées restent dans le planning mais ne s'affichent pas
@@ -30,6 +33,8 @@ const DayPlanModal = () => {
   const modified = isDayModified(schedule, date);
 
   const setIds = (ids) => updateSchedule(prev => setDayWorkouts(prev, date, ids));
+  const logWorkout = (workout) => { close(); startLogSession(workout, dateStr); };
+  const isPracticed = (workout) => practiced.some(session => session.workoutId === workout.id);
 
   return (
     <div className={CENTERED_OVERLAY_CLASS} style={CENTERED_OVERLAY_STYLE} onClick={close}>
@@ -59,12 +64,20 @@ const DayPlanModal = () => {
               <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-2">{t('schedule.practiced')}</h3>
               <ul className="space-y-2">
                 {practiced.map((session, i) => (
-                  <li key={session.id ?? i} className="flex items-center gap-3 bg-green-50 dark:bg-green-900/30 rounded-xl px-4 py-3">
-                    <Check aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" />
-                    <span className="flex-1 min-w-0 font-medium text-gray-900 dark:text-gray-100 text-sm truncate">{session.workoutName}</span>
-                    {session.durationMinutes > 0 && (
-                      <span className="text-xs text-gray-500 dark:text-gray-400 flex-shrink-0">{formatMinutes(session.durationMinutes)}</span>
-                    )}
+                  <li key={session.id ?? i}>
+                    <button
+                      type="button"
+                      onClick={() => { close(); startEditSession(session); }}
+                      aria-label={t('schedule.editPracticed', { name: session.workoutName })}
+                      className="w-full flex items-center gap-3 bg-green-50 dark:bg-green-900/30 rounded-xl px-4 py-3 text-left"
+                    >
+                      <Check aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" />
+                      <span className="flex-1 min-w-0 font-medium text-gray-900 dark:text-gray-100 text-sm truncate">{session.workoutName}</span>
+                      {session.durationMinutes > 0 && (
+                        <span className="text-xs text-gray-500 dark:text-gray-400 flex-shrink-0">{formatMinutes(session.durationMinutes)}</span>
+                      )}
+                      <ChevronRight aria-hidden="true" className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -81,6 +94,16 @@ const DayPlanModal = () => {
                 {planned.map(({ index, workout }) => (
                   <li key={index} className="flex items-center justify-between gap-2 bg-purple-50 dark:bg-purple-900/30 rounded-xl px-4 py-3">
                     <span className="font-medium text-gray-900 dark:text-gray-100 text-sm">{workoutName(workout)}</span>
+                    {canLog && !isPracticed(workout) && (
+                      <button
+                        type="button"
+                        onClick={() => logWorkout(workout)}
+                        aria-label={t('schedule.logSessionNamed', { name: workoutName(workout) })}
+                        className="ml-auto px-3 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-bold flex-shrink-0"
+                      >
+                        {t('schedule.logSession')}
+                      </button>
+                    )}
                     {!isPast && (
                       <button
                         type="button"
@@ -108,6 +131,38 @@ const DayPlanModal = () => {
               </select>
             )}
           </section>
+
+          {/* Pratique oubliée : une autre session, ou une pratique libre */}
+          {canLog && (
+            <section className="space-y-3">
+              <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400">{t('schedule.logTitle')}</h3>
+              {isPast && practiced.length === 0 && (
+                <p className="text-sm text-gray-600 dark:text-gray-400">{t('schedule.logHint')}</p>
+              )}
+              {workouts.length > 0 && (
+                <select
+                  value=""
+                  onChange={(e) => {
+                    const workout = workouts.find(w => w.id === Number(e.target.value));
+                    if (workout) logWorkout(workout);
+                  }}
+                  aria-label={t('schedule.logOther')}
+                  className="w-full px-4 py-3 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 font-medium"
+                >
+                  <option value="">✓ {t('schedule.logOther')}</option>
+                  {workouts.map(w => <option key={w.id} value={w.id}>{workoutName(w)}</option>)}
+                </select>
+              )}
+              <button
+                type="button"
+                onClick={() => { close(); openFreePractice(null, { date: dateStr }); }}
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium"
+              >
+                <PencilLine aria-hidden="true" className="w-4 h-4" />
+                {t('schedule.logFree')}
+              </button>
+            </section>
+          )}
 
           {/* Ce jour par rapport à la semaine type */}
           {!isPast && (
