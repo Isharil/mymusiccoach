@@ -499,7 +499,8 @@
     "explanation": "Select a .json file exported from MyMusicCoach. The session and all its exercises will be added to your app.",
     "fileLabel": "Session file (.json)",
     "tipLabel": "Tip:",
-    "tip": "Ask your teacher to export a session and send you the .json file by email or messaging app."
+    "tip": "Ask your teacher to export a session and send you the .json file by email or messaging app.",
+    "added": "\"{name}\" has been added to your sessions."
   },
   "report": {
     "title": "Progress Report",
@@ -613,14 +614,16 @@
     "s4Body": "No data is shared with third parties. The export feature creates a file that **only you control**.",
     "s5Title": "5. Notifications",
     "s5Body": "Reminders are handled locally on your device. No information is transmitted.",
-    "youtubeTitle": "7. YouTube videos",
+    "youtubeTitle": "8. YouTube videos",
     "youtubeBody": "If you add a YouTube link to a piece or an exercise, the video is loaded **from YouTube (Google)** when you open it. YouTube then receives the information needed for playback (such as your IP address), under its own privacy policy. No other app data is sent to it.",
-    "s6Title": "8. Data deletion",
+    "s6Title": "9. Data deletion",
     "s6Body": "You can delete all your data at any time with the \"Reset application\" option in the settings.",
-    "s7Title": "9. Contact",
+    "s7Title": "10. Contact",
     "s7Body": "For any question about this policy, write to us at:",
     "micTitle": "6. Microphone",
-    "micBody": "The microphone is used by the tuner and by \"Record myself\", only when you start them. For the tuner, sound is analyzed live on your device and is **never recorded**. Takes from \"Record myself\" are **kept only on your device**: they are never sent, are not included in backups, and you can delete them at any time."
+    "micBody": "The microphone is used by the tuner and by \"Record myself\", only when you start them. For the tuner, sound is analyzed live on your device and is **never recorded**. Takes from \"Record myself\" are **kept only on your device**: they are never sent, are not included in backups, and you can delete them at any time.",
+    "cameraTitle": "7. Camera",
+    "cameraBody": "The camera is only used to scan a session's QR code, when you open the scanner. Images are analyzed live on your device: **nothing is recorded or sent**, and the camera turns off as soon as the code is read or you close the scanner."
   },
   "practice": {
     "title": "Practice time",
@@ -795,5 +798,20 @@
     "deleteConfirm": "Delete this take?",
     "firstTake": "1st take",
     "missing": "This file is no longer on the device."
+  },
+  "qr": {
+    "menuItem": "QR code",
+    "title": "Share with a QR code",
+    "alt": "QR code for the session {name}",
+    "hint": "On the other phone, open MyMusicCoach: Library › My sessions › Import session › Scan a QR code.",
+    "filesNote": "Attached files (PDFs, scores…) don't fit in the QR code. To send them too, share the session as a file.",
+    "tooBig": "This session is too big for a QR code. Share it as a file instead.",
+    "shareFile": "Share as a file",
+    "scan": "Scan a QR code",
+    "scanTitle": "Scan a QR code",
+    "scanHint": "Point at the QR code of a MyMusicCoach session.",
+    "notOurs": "This QR code doesn't contain a MyMusicCoach session.",
+    "cameraDenied": "Allow the camera to scan a QR code.",
+    "cameraUnsupported": "The camera isn't available on this device."
   }
 }

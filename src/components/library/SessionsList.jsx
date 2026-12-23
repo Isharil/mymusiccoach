@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, Clock, Dumbbell, ListMusic, Music, Pencil, Play, Share2, Trash2, Upload } from 'lucide-react';
+import { ChevronDown, ChevronUp, Clock, Dumbbell, ListMusic, Music, Pencil, Play, QrCode, Share2, Trash2, Upload } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { workoutPieces } from '../../utils/repertoire';
 import { matchesSearch, SEARCH_MIN_ITEMS } from '../../utils/search';
@@ -9,7 +9,7 @@ import { EmptyState, ListHeader, SearchField, TrashLink } from './ListLayout';
 // Une session : une grande action (Démarrer), le contenu au toucher, le reste dans « ⋯ »
 const SessionCard = ({ workout }) => {
   const {
-    deleteWorkout, exerciseName, exercises, exportWorkout, pieces, setEditingWorkout,
+    deleteWorkout, exerciseName, exercises, exportWorkout, pieces, setEditingWorkout, setQrWorkout,
     setShowCreateWorkout, showToast, startWorkout, t, translateCategory, workoutName,
   } = useApp();
   const [open, setOpen] = useState(false);
@@ -53,6 +53,7 @@ const SessionCard = ({ workout }) => {
           items={[
             { label: t('common.edit'), icon: <Pencil aria-hidden="true" className="w-4 h-4" />, onClick: () => { setEditingWorkout(workout); setShowCreateWorkout(true); } },
             { label: t('library.share'), icon: <Share2 aria-hidden="true" className="w-4 h-4" />, onClick: () => exportWorkout(workout) },
+            { label: t('qr.menuItem'), icon: <QrCode aria-hidden="true" className="w-4 h-4" />, onClick: () => setQrWorkout(workout) },
             {
               label: t('library.moveToTrash'),
               icon: <Trash2 aria-hidden="true" className="w-4 h-4" />,

@@ -499,7 +499,8 @@
     "explanation": "Selecciona un archivo .json exportado desde MyMusicCoach. La sesión y todos sus ejercicios se añadirán a tu app.",
     "fileLabel": "Archivo de sesión (.json)",
     "tipLabel": "Consejo:",
-    "tip": "Pide a tu profesor que exporte una sesión y te envíe el archivo .json por email o mensajería."
+    "tip": "Pide a tu profesor que exporte una sesión y te envíe el archivo .json por email o mensajería.",
+    "added": "«{name}» se ha añadido a tus sesiones."
   },
   "report": {
     "title": "Informe de progreso",
@@ -613,14 +614,16 @@
     "s4Body": "No se comparte ningún dato con terceros. La función de exportación crea un archivo que **solo tú controlas**.",
     "s5Title": "5. Notificaciones",
     "s5Body": "Los recordatorios se gestionan localmente en tu dispositivo. No se transmite ninguna información.",
-    "youtubeTitle": "7. Vídeos de YouTube",
+    "youtubeTitle": "8. Vídeos de YouTube",
     "youtubeBody": "Si añades un enlace de YouTube a una pieza o a un ejercicio, el vídeo se carga **desde YouTube (Google)** al abrir su ficha. YouTube recibe entonces la información necesaria para la reproducción (como tu dirección IP), según su propia política de privacidad. No se le envía ningún otro dato de la app.",
-    "s6Title": "8. Eliminación de datos",
+    "s6Title": "9. Eliminación de datos",
     "s6Body": "Puedes borrar todos tus datos en cualquier momento con la opción «Restablecer la app» en los ajustes.",
-    "s7Title": "9. Contacto",
+    "s7Title": "10. Contacto",
     "s7Body": "Para cualquier pregunta sobre esta política, escríbenos a:",
     "micTitle": "6. Micrófono",
-    "micBody": "El micrófono lo usan el afinador y «Grabarme», solo cuando los inicias. Con el afinador, el sonido se analiza en directo en tu dispositivo y **nunca se graba**. Las tomas de «Grabarme» se **guardan solo en tu dispositivo**: nunca se envían, no se incluyen en las copias de seguridad y puedes borrarlas en cualquier momento."
+    "micBody": "El micrófono lo usan el afinador y «Grabarme», solo cuando los inicias. Con el afinador, el sonido se analiza en directo en tu dispositivo y **nunca se graba**. Las tomas de «Grabarme» se **guardan solo en tu dispositivo**: nunca se envían, no se incluyen en las copias de seguridad y puedes borrarlas en cualquier momento.",
+    "cameraTitle": "7. Cámara",
+    "cameraBody": "La cámara solo se usa para escanear el código QR de una sesión, cuando abres el escáner. Las imágenes se analizan en directo en tu dispositivo: **no se graba ni se envía nada**, y la cámara se apaga en cuanto se lee el código o cierras el escáner."
   },
   "practice": {
     "title": "Tiempo de práctica",
@@ -795,5 +798,20 @@
     "deleteConfirm": "¿Borrar esta toma?",
     "firstTake": "1.ª toma",
     "missing": "Este archivo ya no está en el dispositivo."
+  },
+  "qr": {
+    "menuItem": "Código QR",
+    "title": "Compartir con un código QR",
+    "alt": "Código QR de la sesión {name}",
+    "hint": "En el otro teléfono, abre MyMusicCoach: Biblioteca › Mis sesiones › Importar sesión › Escanear un código QR.",
+    "filesNote": "Los archivos adjuntos (PDF, partituras…) no caben en el código QR. Para enviarlos también, comparte la sesión como archivo.",
+    "tooBig": "Esta sesión es demasiado grande para un código QR. Compártela como archivo.",
+    "shareFile": "Compartir como archivo",
+    "scan": "Escanear un código QR",
+    "scanTitle": "Escanear un código QR",
+    "scanHint": "Apunta al código QR de una sesión de MyMusicCoach.",
+    "notOurs": "Este código QR no contiene una sesión de MyMusicCoach.",
+    "cameraDenied": "Permite la cámara para escanear un código QR.",
+    "cameraUnsupported": "La cámara no está disponible en este dispositivo."
   }
 }

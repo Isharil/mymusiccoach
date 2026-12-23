@@ -499,7 +499,8 @@
     "explanation": "Seleziona un file .json esportato da MyMusicCoach. La sessione e tutti i suoi esercizi verranno aggiunti alla tua app.",
     "fileLabel": "File della sessione (.json)",
     "tipLabel": "Suggerimento:",
-    "tip": "Chiedi al tuo insegnante di esportare una sessione e di inviarti il file .json via email o messaggio."
+    "tip": "Chiedi al tuo insegnante di esportare una sessione e di inviarti il file .json via email o messaggio.",
+    "added": "«{name}» è stata aggiunta alle tue sessioni."
   },
   "report": {
     "title": "Report dei progressi",
@@ -613,14 +614,16 @@
     "s4Body": "Nessun dato viene condiviso con terze parti. La funzione di esportazione crea un file che **controlli solo tu**.",
     "s5Title": "5. Notifiche",
     "s5Body": "I promemoria sono gestiti localmente sul tuo dispositivo. Nessuna informazione viene trasmessa.",
-    "youtubeTitle": "7. Video YouTube",
+    "youtubeTitle": "8. Video YouTube",
     "youtubeBody": "Se aggiungi un link YouTube a un brano o a un esercizio, il video viene caricato **da YouTube (Google)** quando apri la sua scheda. YouTube riceve allora le informazioni necessarie alla riproduzione (come il tuo indirizzo IP), secondo la propria informativa sulla privacy. Nessun altro dato dell'app gli viene trasmesso.",
-    "s6Title": "8. Eliminazione dei dati",
+    "s6Title": "9. Eliminazione dei dati",
     "s6Body": "Puoi eliminare tutti i tuoi dati in qualsiasi momento con l'opzione «Reimposta l'app» nelle impostazioni.",
-    "s7Title": "9. Contatti",
+    "s7Title": "10. Contatti",
     "s7Body": "Per qualsiasi domanda su questa informativa, scrivici a:",
     "micTitle": "6. Microfono",
-    "micBody": "Il microfono è usato dall'accordatore e da «Registrarmi», solo quando li avvii. Con l'accordatore, il suono viene analizzato in tempo reale sul tuo dispositivo e **non viene mai registrato**. Le registrazioni di «Registrarmi» restano **solo sul tuo dispositivo**: non vengono mai inviate, non sono incluse nei backup e puoi eliminarle in qualsiasi momento."
+    "micBody": "Il microfono è usato dall'accordatore e da «Registrarmi», solo quando li avvii. Con l'accordatore, il suono viene analizzato in tempo reale sul tuo dispositivo e **non viene mai registrato**. Le registrazioni di «Registrarmi» restano **solo sul tuo dispositivo**: non vengono mai inviate, non sono incluse nei backup e puoi eliminarle in qualsiasi momento.",
+    "cameraTitle": "7. Fotocamera",
+    "cameraBody": "La fotocamera serve solo a scansionare il codice QR di una sessione, quando apri lo scanner. Le immagini vengono analizzate in tempo reale sul tuo dispositivo: **niente viene registrato né inviato**, e la fotocamera si spegne appena il codice è letto o chiudi lo scanner."
   },
   "practice": {
     "title": "Tempo di pratica",
@@ -795,5 +798,20 @@
     "deleteConfirm": "Eliminare questa registrazione?",
     "firstTake": "1ª registrazione",
     "missing": "Questo file non è più sul dispositivo."
+  },
+  "qr": {
+    "menuItem": "Codice QR",
+    "title": "Condividi con un codice QR",
+    "alt": "Codice QR della sessione {name}",
+    "hint": "Sull'altro telefono, apri MyMusicCoach: Libreria › Le mie sessioni › Importa sessione › Scansiona un codice QR.",
+    "filesNote": "I file allegati (PDF, spartiti…) non entrano nel codice QR. Per inviarli, condividi la sessione come file.",
+    "tooBig": "Questa sessione è troppo grande per un codice QR. Condividila come file.",
+    "shareFile": "Condividi come file",
+    "scan": "Scansiona un codice QR",
+    "scanTitle": "Scansiona un codice QR",
+    "scanHint": "Inquadra il codice QR di una sessione MyMusicCoach.",
+    "notOurs": "Questo codice QR non contiene una sessione MyMusicCoach.",
+    "cameraDenied": "Consenti la fotocamera per scansionare un codice QR.",
+    "cameraUnsupported": "La fotocamera non è disponibile su questo dispositivo."
   }
 }

@@ -14,6 +14,8 @@ import { getDayKey, normalizeDate } from './utils/practiceStats';
 import { getScheduledWorkoutIds, isWeekSchedule, normalizeSchedule, removeWorkoutFromSchedule as withoutWorkout } from './utils/schedule';
 import { maxIdOf, normalizeExerciseFields } from './utils/exercises';
 import { cleanRecordings, withoutMissingRecordings } from './utils/recordings';
+import { normalizeSearch } from './utils/search';
+import { isSharedSession, SHARE_APP_NAME } from './utils/sessionShare';
 import { changePieceStatus, PIECE_PROGRESS_PREFIX, recordPiecePractice, workoutPieces } from './utils/repertoire';
 import { elapsedMinutes, formatMinutes, parseMinutesInput, plannedMinutes } from './utils/practiceTime';
 import { parseBackup } from './utils/backup';
@@ -63,6 +65,8 @@ const BadgesModal = lazyWithPreload(() => import('./components/modals/BadgesModa
 const ReportPeriodModal = lazyWithPreload(() => import('./components/modals/ReportPeriodModal'));
 const PrivacyPolicyModal = lazyWithPreload(() => import('./components/modals/PrivacyPolicyModal'));
 const ImportSessionModal = lazyWithPreload(() => import('./components/modals/ImportSessionModal'));
+const ShareQrModal = lazyWithPreload(() => import('./components/modals/ShareQrModal'));
+const ScanQrModal = lazyWithPreload(() => import('./components/modals/ScanQrModal'));
 const EditSessionModal = lazyWithPreload(() => import('./components/modals/EditSessionModal'));
 const ExportChoiceModal = lazyWithPreload(() => import('./components/modals/ExportChoiceModal'));
 const FreePracticeModal = lazyWithPreload(() => import('./components/modals/FreePracticeModal'));
@@ -116,6 +120,8 @@ const MyMusicCoach = () => {
   const [onboardingStep, setOnboardingStep] = useState(0);
   const [archivedWorkouts, setArchivedWorkouts, archivedWorkoutsLoading] = useIndexedDB('mmc_archivedWorkouts', []);
   const [showImportModal, setShowImportModal] = useState(false);
+  const [showQrScanner, setShowQrScanner] = useState(false);
+  const [qrWorkout, setQrWorkout] = useState(null); // session dont le QR code est affiché
   const [showMetronome, setShowMetronome] = useState(false);
   const [showAllBadges, setShowAllBadges] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
@@ -879,56 +885,120 @@ const MyMusicCoach = () => {
     }
   };
 
-  // ===== IMPORT/EXPORT DE SESSIONS =====
+  // ===== PARTAGE DE SESSIONS (utils/sessionShare.js) =====
+  // Session au format partagé. withFiles : les fichiers joints voyagent avec (fichier JSON) ;
+  // sans eux pour un QR code. Les enregistrements de soi restent sur l'appareil.
+  const buildSharedSession = async (workout, { withFiles = true } = {}) => {
+    const sharedExercises = (await Promise.all(workout.exercises.map(async exId => {
+      const exercise = exercises.find(ex => ex.id === exId);
+      if (!exercise) return null;
+      // Retirer l'ID (conflits à l'import) et les références locales (pièce jointe, prises)
+      // eslint-disable-next-line no-unused-vars
+      const { id, attachment, recordings, ...exerciseData } = exercise;
+      // Le fichier joint voyage avec la session (format fileData, lisible par toutes les versions)
+      const file = withFiles && attachment ? await loadAttachment(attachment.id) : null;
+      // Le contenu d'exemple est partagé dans la langue affichée
+      return {
+        ...exerciseData,
+        ...(file && { fileData: file }),
+        name: exerciseName(exercise),
+        description: exerciseDescription(exercise),
+        isExample: false
+      };
+    }))).filter(Boolean);
+    const sharedPieces = workoutPieces(workout, pieces).map(piece => ({
+      title: piece.title,
+      ...(piece.artist && { artist: piece.artist }),
+    }));
+
+    return {
+      version: "1.0",
+      appName: SHARE_APP_NAME,
+      exportDate: new Date().toISOString(),
+      workout: {
+        name: workoutName(workout),
+        duration: workout.duration,
+        category: workout.category,
+        ...(workout.shortTermGoal && { shortTermGoal: workout.shortTermGoal }),
+        ...(workout.mediumTermGoal && { mediumTermGoal: workout.mediumTermGoal }),
+        exerciseCount: sharedExercises.length
+      },
+      exercises: sharedExercises,
+      ...(sharedPieces.length > 0 && { pieces: sharedPieces }),
+    };
+  };
+
   const exportWorkout = async (workout) => {
     try {
       if (!workout || !workout.exercises) {
         showToast(t('messages.invalidSession'), 'error');
         return;
       }
-
-      // Récupérer les exercices de la session
-      const workoutExercises = (await Promise.all(workout.exercises.map(async exId => {
-        const exercise = exercises.find(ex => ex.id === exId);
-        if (!exercise) return null;
-        // Retirer l'ID (conflits à l'import) et la référence locale à la pièce jointe
-        // (les enregistrements de soi restent sur l'appareil)
-        // eslint-disable-next-line no-unused-vars
-        const { id, attachment, recordings, ...exerciseData } = exercise;
-        // Le fichier joint voyage avec la session (format fileData, lisible par toutes les versions)
-        const file = attachment ? await loadAttachment(attachment.id) : null;
-        // Le contenu d'exemple est exporté dans la langue affichée
-        return {
-          ...exerciseData,
-          ...(file && { fileData: file }),
-          name: exerciseName(exercise),
-          description: exerciseDescription(exercise),
-          isExample: false
-        };
-      }))).filter(Boolean);
-
-      // Créer l'objet à exporter
-      const exportData = {
-        version: "1.0",
-        appName: "MyMusicCoach",
-        exportDate: new Date().toISOString(),
-        workout: {
-          name: workoutName(workout),
-          duration: workout.duration,
-          category: workout.category,
-          exerciseCount: workoutExercises.length
-        },
-        exercises: workoutExercises
-      };
-
-      // Créer le fichier JSON et télécharger
-      const jsonContent = JSON.stringify(exportData, null, 2);
+      const jsonContent = JSON.stringify(await buildSharedSession(workout), null, 2);
       const fileName = `mymusiccoach-session-${new Date().toISOString().split('T')[0]}.json`;
       await downloadFile(jsonContent, fileName, 'application/json');
     } catch (error) {
       showToast(t('messages.workoutExportError', { error: error.message }), 'error');
       console.error('Export workout error:', error);
     }
+  };
+
+  // Ajoute une session reçue (fichier ou QR code) avec ses exercices ; ses morceaux rejoignent le
+  // répertoire, sauf ceux qui y sont déjà (même titre et même artiste)
+  const importSharedSession = async (importData) => {
+    if (!isSharedSession(importData)) {
+      showToast(t('messages.invalidFileFormat'), 'error');
+      return false;
+    }
+    if (importData.appName !== SHARE_APP_NAME && !window.confirm(t('messages.notFromApp'))) return false;
+
+    // Exercices avec de nouveaux ids
+    const firstNewExerciseId = getNextExerciseId();
+    const newExercises = importData.exercises.map((exerciseData, index) => {
+      // Une éventuelle référence de pièce jointe ou de prise désigne un fichier de l'autre appareil
+      // eslint-disable-next-line no-unused-vars
+      const { attachment, recordings, ...data } = exerciseData;
+      return { ...data, id: firstNewExerciseId + index, tempoHistory: data.tempoHistory || [] };
+    });
+    // Les fichiers joints arrivent dans l'exercice (fileData) : on les range à part
+    const { exercises: storedExercises } = await moveInlineFiles(newExercises);
+    setExercises(prev => [...prev, ...storedExercises]);
+
+    // Morceaux : retrouvés dans le répertoire, ou ajoutés « à apprendre »
+    const sameText = (a, b) => normalizeSearch((a || '').trim()) === normalizeSearch((b || '').trim());
+    const today = getTodayDate();
+    const addedPieces = [];
+    const pieceIds = (importData.pieces || []).filter(p => p?.title).map(shared => {
+      const existing = [...pieces, ...addedPieces].find(p => sameText(p.title, shared.title) && sameText(p.artist, shared.artist));
+      if (existing) return existing.id;
+      const piece = {
+        id: maxIdOf([...pieces, ...addedPieces]) + 1,
+        title: shared.title,
+        ...(shared.artist && { artist: shared.artist }),
+        status: 'toLearn',
+        reminder: false,
+        reviewStage: 0,
+        tempoHistory: [],
+        addedAt: today,
+      };
+      addedPieces.push(piece);
+      return piece.id;
+    });
+    if (addedPieces.length) setPieces(prev => [...prev, ...addedPieces]);
+
+    const { workout } = importData;
+    setWorkouts(prev => [...prev, {
+      id: getNextWorkoutId(),
+      name: workout.name,
+      duration: workout.duration,
+      category: workout.category,
+      exercises: storedExercises.map(ex => ex.id),
+      ...(pieceIds.length > 0 && { pieces: pieceIds }),
+      ...(workout.shortTermGoal && { shortTermGoal: workout.shortTermGoal }),
+      ...(workout.mediumTermGoal && { mediumTermGoal: workout.mediumTermGoal }),
+    }]);
+    showToast(t('import.added', { name: workout.name }), 'success');
+    return true;
   };
 
   const handleImportFile = (e) => {
@@ -943,53 +1013,21 @@ const MyMusicCoach = () => {
     const reader = new FileReader();
     reader.onload = async (event) => {
       try {
-        const importData = JSON.parse(event.target.result);
-
-        // Vérifier la structure du fichier
-        if (!importData.version || !importData.workout || !importData.exercises) {
-          showToast(t('messages.invalidFileFormat'), 'error');
-          return;
-        }
-
-        if (importData.appName !== "MyMusicCoach") {
-          if (!window.confirm(t('messages.notFromApp'))) {
-            return;
-          }
-        }
-
-        // Importer les exercices avec de nouveaux ids
-        const firstNewExerciseId = getNextExerciseId();
-        const workoutId = getNextWorkoutId();
-        const newExercises = importData.exercises.map((exerciseData, index) => {
-          // Une éventuelle référence de pièce jointe désigne un fichier de l'autre appareil
-          // eslint-disable-next-line no-unused-vars
-          const { attachment, recordings, ...data } = exerciseData;
-          return { ...data, id: firstNewExerciseId + index, tempoHistory: data.tempoHistory || [] };
-        });
-
-        // Les fichiers joints arrivent dans l'exercice (fileData) : on les range à part
-        const { exercises: storedExercises } = await moveInlineFiles(newExercises);
-        setExercises(prev => [...prev, ...storedExercises]);
-
-        // Créer la session avec les nouveaux IDs
-        const newWorkout = {
-          id: workoutId,
-          name: importData.workout.name,
-          duration: importData.workout.duration,
-          category: importData.workout.category,
-          exercises: storedExercises.map(ex => ex.id)
-        };
-
-        setWorkouts(prev => [...prev, newWorkout]);
-
-        setShowImportModal(false);
-
+        if (await importSharedSession(JSON.parse(event.target.result))) setShowImportModal(false);
       } catch (error) {
         console.error('Erreur import:', error);
         showToast(t('messages.importError'), 'error');
       }
     };
     reader.readAsText(file);
+  };
+
+  // Session lue dans un QR code (fenêtre de scan)
+  const importSessionFromQr = async (shared) => {
+    if (await importSharedSession(shared)) {
+      setShowQrScanner(false);
+      setShowImportModal(false);
+    }
   };
 
   // Chronomètre d'exercice
@@ -1039,7 +1077,8 @@ const MyMusicCoach = () => {
     setShowExportModal, setShowImportModal, setShowMetronome, setShowPrivacyPolicy, setShowSchedule,
     setTimerFinished, setToasts, setUploadedFile,
     setWorkoutProgress, setWorkouts, settings, shareFile, showAllHistory,
-    showExerciseMenu, showToast, startEditSession, startLogSession, updateRecordings, startTimer, startWorkout, stats,
+    showExerciseMenu, showToast, startEditSession, startLogSession, updateRecordings,
+    buildSharedSession, importSessionFromQr, qrWorkout, setQrWorkout, showQrScanner, setShowQrScanner, startTimer, startWorkout, stats,
     stopTimer, t, timerActive, timerFinished, timerPaused, timerSeconds, toasts, translateCategory,
     translateDifficulty, updateExercise, updateSession, uploadedFile, workoutName,
     workoutProgress, workouts,
@@ -1097,6 +1136,8 @@ const MyMusicCoach = () => {
         {tabPlayer && <TabPlayer file={tabPlayer.file} onClose={() => setTabPlayer(null)} />}
         {pdfFile && <PdfViewer file={pdfFile} onClose={() => setPdfFile(null)} />}
         {showImportModal && <ImportSessionModal />}
+        {showQrScanner && <ScanQrModal />}
+        {qrWorkout && <ShareQrModal />}
         {editingSession && !selectedExercise && !selectedPieceId && <EditSessionModal />}
         {exportModalData && <ExportChoiceModal />}
         {toasts.length > 0 && <Toasts />}

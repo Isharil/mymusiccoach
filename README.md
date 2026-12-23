@@ -26,6 +26,7 @@ Application mobile et web pour accompagner les musiciens dans leur pratique quot
 - **Niveaux de difficulté** : Débutant, Intermédiaire, Avancé
 - **Pièces jointes** : vidéo YouTube intégrée, ou fichier (PDF, image, Guitar Pro, MusicXML, audio) ; les PDF s'affichent dans l'app, avec zoom
 - **Suivi du tempo** : Enregistrez votre progression de tempo par exercice
+- **S'enregistrer** : sur la fiche d'un exercice ou d'un morceau, enregistrez-vous au micro (10 min max par prise) et réécoutez vos prises pour comparer avec la première ; les prises restent sur l'appareil et ne sont pas incluses dans les sauvegardes
 - **Tempo cible** : Progression vers un tempo objectif, avec un tempo suggéré (+5 BPM quand les deux dernières séances sont au point)
 
 ### Répertoire de morceaux
@@ -72,8 +73,9 @@ Application mobile et web pour accompagner les musiciens dans leur pratique quot
 ### Import/Export
 - **Sauvegarde des données** : Exportez toutes vos données en JSON
 - **Import de sauvegarde** : Restaurez vos données sur un nouvel appareil
-- **Export de sessions** : Partagez une session avec ses exercices
-- **Import de sessions** : Importez des sessions partagées
+- **Export de sessions** : Partagez une session avec ses exercices, ses morceaux et ses objectifs
+- **QR code** : affichez le QR code d'une session (menu ⋯) ; un autre téléphone le scanne avec l'app (Importer une session > Scanner un QR code). Les fichiers joints n'y tiennent pas : partagez alors la session en fichier
+- **Import de sessions** : Importez des sessions partagées ; les morceaux absents du répertoire y sont ajoutés
 
 ### Notifications (Android uniquement)
 - **Rappels de pratique** : À l'heure de votre choix, les jours où une session est prévue (avec son nom), et pas si vous avez déjà pratiqué

@@ -52,6 +52,10 @@ The microphone (Android permission `RECORD_AUDIO`) is used by two features, and 
 
 The microphone is released as soon as you stop the tuner or the recording, close it, or leave the application.
 
+## Camera
+
+The camera (Android permission `CAMERA`) is used only to scan the QR code of a shared session, and only after you open the scanner (Library › My sessions › Import session › Scan a QR code). Images are analyzed in real time on your device to read the code. **Nothing is recorded, stored, or transmitted.** The camera is turned off as soon as a code is read or you close the scanner.
+
 ## YouTube Videos
 
 If you add a YouTube link to a piece or an exercise, the video is embedded with YouTube's privacy-enhanced mode (youtube-nocookie.com) and loaded **from YouTube (Google)** only when you open that piece or exercise. YouTube then receives the information needed for playback, such as your IP address, under [Google's privacy policy](https://policies.google.com/privacy). No other MyMusicCoach data is sent to YouTube.

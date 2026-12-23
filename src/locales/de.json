@@ -499,7 +499,8 @@
     "explanation": "Wähle eine aus MyMusicCoach exportierte .json-Datei. Die Session und alle ihre Übungen werden zu deiner App hinzugefügt.",
     "fileLabel": "Session-Datei (.json)",
     "tipLabel": "Tipp:",
-    "tip": "Bitte deinen Lehrer, eine Session zu exportieren und dir die .json-Datei per E-Mail oder Messenger zu schicken."
+    "tip": "Bitte deinen Lehrer, eine Session zu exportieren und dir die .json-Datei per E-Mail oder Messenger zu schicken.",
+    "added": "„{name}“ wurde zu deinen Sessions hinzugefügt."
   },
   "report": {
     "title": "Fortschrittsbericht",
@@ -613,14 +614,16 @@
     "s4Body": "Es werden keine Daten an Dritte weitergegeben. Die Exportfunktion erstellt eine Datei, die **nur du kontrollierst**.",
     "s5Title": "5. Benachrichtigungen",
     "s5Body": "Erinnerungen werden lokal auf deinem Gerät verwaltet. Es werden keine Informationen übertragen.",
-    "youtubeTitle": "7. YouTube-Videos",
+    "youtubeTitle": "8. YouTube-Videos",
     "youtubeBody": "Wenn du einem Stück oder einer Übung einen YouTube-Link hinzufügst, wird das Video beim Öffnen **von YouTube (Google)** geladen. YouTube erhält dabei die für die Wiedergabe nötigen Informationen (z. B. deine IP-Adresse) gemäß seiner eigenen Datenschutzerklärung. Andere Daten der App werden nicht übermittelt.",
-    "s6Title": "8. Löschen der Daten",
+    "s6Title": "9. Löschen der Daten",
     "s6Body": "Du kannst alle deine Daten jederzeit über die Option „App zurücksetzen“ in den Einstellungen löschen.",
-    "s7Title": "9. Kontakt",
+    "s7Title": "10. Kontakt",
     "s7Body": "Bei Fragen zu dieser Erklärung schreib uns an:",
     "micTitle": "6. Mikrofon",
-    "micBody": "Das Mikrofon wird vom Stimmgerät und von „Mich aufnehmen“ verwendet, nur wenn du sie startest. Beim Stimmgerät wird der Klang live auf deinem Gerät analysiert und **nie aufgenommen**. Aufnahmen von „Mich aufnehmen“ bleiben **nur auf deinem Gerät**: Sie werden nie gesendet, sind nicht in Sicherungen enthalten und du kannst sie jederzeit löschen."
+    "micBody": "Das Mikrofon wird vom Stimmgerät und von „Mich aufnehmen“ verwendet, nur wenn du sie startest. Beim Stimmgerät wird der Klang live auf deinem Gerät analysiert und **nie aufgenommen**. Aufnahmen von „Mich aufnehmen“ bleiben **nur auf deinem Gerät**: Sie werden nie gesendet, sind nicht in Sicherungen enthalten und du kannst sie jederzeit löschen.",
+    "cameraTitle": "7. Kamera",
+    "cameraBody": "Die Kamera wird nur zum Scannen des QR-Codes einer Session verwendet, wenn du den Scanner öffnest. Die Bilder werden live auf deinem Gerät analysiert: **Nichts wird gespeichert oder gesendet**, und die Kamera schaltet sich aus, sobald der Code gelesen ist oder du den Scanner schließt."
   },
   "practice": {
     "title": "Übungszeit",
@@ -795,5 +798,20 @@
     "deleteConfirm": "Diese Aufnahme löschen?",
     "firstTake": "1. Aufnahme",
     "missing": "Diese Datei ist nicht mehr auf dem Gerät."
+  },
+  "qr": {
+    "menuItem": "QR-Code",
+    "title": "Per QR-Code teilen",
+    "alt": "QR-Code der Session {name}",
+    "hint": "Öffne auf dem anderen Handy MyMusicCoach: Bibliothek › Meine Sessions › Session importieren › QR-Code scannen.",
+    "filesNote": "Angehängte Dateien (PDFs, Noten…) passen nicht in den QR-Code. Um sie mitzuschicken, teile die Session als Datei.",
+    "tooBig": "Diese Session ist zu groß für einen QR-Code. Teile sie stattdessen als Datei.",
+    "shareFile": "Als Datei teilen",
+    "scan": "QR-Code scannen",
+    "scanTitle": "QR-Code scannen",
+    "scanHint": "Richte die Kamera auf den QR-Code einer MyMusicCoach-Session.",
+    "notOurs": "Dieser QR-Code enthält keine MyMusicCoach-Session.",
+    "cameraDenied": "Erlaube die Kamera, um einen QR-Code zu scannen.",
+    "cameraUnsupported": "Die Kamera ist auf diesem Gerät nicht verfügbar."
   }
 }

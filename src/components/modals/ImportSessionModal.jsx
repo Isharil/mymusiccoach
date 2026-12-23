@@ -1,10 +1,10 @@
-import { FileText, X } from 'lucide-react';
+import { FileText, QrCode, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useBackHandler } from '../../hooks/useBackHandler';
 
 const ImportSessionModal = () => {
   const {
-    handleImportFile, setShowImportModal, t
+    handleImportFile, setShowImportModal, setShowQrScanner, t
   } = useApp();
   useBackHandler(() => setShowImportModal(false));
 
@@ -43,6 +43,15 @@ const ImportSessionModal = () => {
               </div>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setShowQrScanner(true)}
+            className="w-full flex items-center justify-center gap-2 py-4 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 text-white font-bold shadow-md"
+          >
+            <QrCode aria-hidden="true" className="w-5 h-5" />
+            {t('qr.scan')}
+          </button>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">

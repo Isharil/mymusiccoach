@@ -8,6 +8,11 @@ import { clear, get, keys, set } from 'idb-keyval';
 import App from '../App';
 import { preloadLazyComponents } from '../utils/lazyWithPreload';
 import { handleBackButton } from '../hooks/useBackHandler';
+import { encodeSessionQr } from '../utils/sessionShare';
+
+// Lecture des QR codes : jsQR « voit » le texte placé dans qrCamera.text
+const qrCamera = vi.hoisted(() => ({ text: null }));
+vi.mock('jsqr', () => ({ default: () => (qrCamera.text ? { data: qrCamera.text } : null) }));
 
 // Lecteur de tablatures : alphaTab ne peut pas dessiner ni jouer de son dans jsdom ; une version
 // factice enregistre ce que le lecteur lui demande (le vrai rendu se vérifie sur l'appareil)
@@ -1622,6 +1627,112 @@ describe('MyMusicCoach', () => {
       await user.click(screen.getByRole('button', { name: 'Record' }));
       await user.click(await screen.findByRole('button', { name: /^Stop/ }));
       await stored('mmc_exercises', (list) => list?.find(ex => ex.id === 2)?.recordings?.length === 1);
+    });
+  });
+  describe('partage par QR code', () => {
+    // Caméra simulée : une image de 640×480 analysée par le faux jsQR
+    const installFakeCamera = ({ denied = false } = {}) => {
+      const track = { stop: vi.fn() };
+      const getUserMedia = denied
+        ? vi.fn().mockRejectedValue(Object.assign(new Error('refusé'), { name: 'NotAllowedError' }))
+        : vi.fn().mockResolvedValue({ getTracks: () => [track] });
+      Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia } });
+      Object.defineProperty(HTMLVideoElement.prototype, 'videoWidth', { configurable: true, get: () => 640 });
+      Object.defineProperty(HTMLVideoElement.prototype, 'videoHeight', { configurable: true, get: () => 480 });
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+        drawImage() {},
+        getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }),
+      });
+      return { track, getUserMedia };
+    };
+    afterEach(() => {
+      qrCamera.text = null;
+      delete navigator.mediaDevices;
+      delete HTMLVideoElement.prototype.videoWidth;
+      delete HTMLVideoElement.prototype.videoHeight;
+    });
+    const openScanner = async (user) => {
+      await user.click(nav('Library'));
+      await user.click(screen.getByRole('button', { name: /^My sessions/ }));
+      await user.click(screen.getByRole('button', { name: 'Import session' }));
+      await user.click(screen.getByRole('button', { name: 'Scan a QR code' }));
+      return screen.getByRole('dialog', { name: 'Scan a QR code' });
+    };
+
+    it('affiche le QR code d\'une session, que le scan sur un autre téléphone ajoute avec ses exercices', async () => {
+      await set('mmc_pieces', [{ id: 1, title: 'Romance', artist: 'Anonymous', status: 'learning', tempoHistory: [] }]);
+      const { user } = await startApp();
+      await user.click(nav('Library'));
+      await user.click(screen.getByRole('button', { name: /^My sessions/ }));
+      await user.click(screen.getByRole('button', { name: 'More options: Blues improvisation' }));
+      await user.click(screen.getByRole('menuitem', { name: 'QR code' }));
+      const share = screen.getByRole('dialog', { name: 'Share with a QR code' });
+      const image = await within(share).findByRole('img', { name: 'QR code for the session Blues improvisation' });
+      expect(image.getAttribute('src')).toMatch(/^data:image\/svg\+xml/);
+      const text = image.dataset.qrText;
+      expect(text).toMatch(/^MMC1:/);
+      await user.click(within(share).getByRole('button', { name: 'Close' }));
+
+      // Scan : la session et son exercice sont ajoutés, la caméra est coupée
+      const { track } = installFakeCamera();
+      qrCamera.text = text;
+      await openScanner(user);
+      expect(await screen.findByText('"Blues improvisation" has been added to your sessions.')).toBeTruthy();
+      expect(screen.queryByRole('dialog', { name: 'Scan a QR code' })).toBeNull();
+      expect(screen.queryByRole('dialog', { name: 'Import session' })).toBeNull();
+      expect(track.stop).toHaveBeenCalled();
+      const workouts = await stored('mmc_workouts', (list) => list?.length === 3);
+      const exercises = await stored('mmc_exercises', (list) => list?.length === 3);
+      expect(workouts[2]).toMatchObject({ name: 'Blues improvisation', exercises: [3] });
+      expect(exercises[2]).toMatchObject({ name: 'Technical warm-up', tempoHistory: [] });
+    });
+
+    it('ajoute au répertoire les morceaux de la session reçue, sauf ceux qui y sont déjà', async () => {
+      await set('mmc_pieces', [{ id: 1, title: 'Romance', artist: 'Anonymous', status: 'mastered', tempoHistory: [] }]);
+      const { user } = await startApp();
+      installFakeCamera();
+      qrCamera.text = await encodeSessionQr({
+        version: '1.0', appName: 'MyMusicCoach',
+        workout: { name: 'Lesson 3', duration: '20 min', shortTermGoal: 'Clean arpeggios' },
+        exercises: [{ name: 'Arpeggios', duration: '10 min', category: 'Technique', baseTempo: 60 }],
+        pieces: [{ title: 'romance', artist: 'Anonymous' }, { title: 'Asturias', artist: 'Albéniz' }],
+      });
+      await openScanner(user);
+      expect(await screen.findByText('"Lesson 3" has been added to your sessions.')).toBeTruthy();
+      const pieces = await stored('mmc_pieces', (list) => list?.length === 2);
+      expect(pieces[1]).toMatchObject({ id: 2, title: 'Asturias', artist: 'Albéniz', status: 'toLearn' });
+      const workouts = await stored('mmc_workouts', (list) => list?.length === 3);
+      expect(workouts[2]).toMatchObject({ name: 'Lesson 3', pieces: [1, 2], shortTermGoal: 'Clean arpeggios' });
+    });
+
+    it("signale un QR code qui n'est pas une session, et un refus de la caméra", async () => {
+      const { user } = await startApp();
+      installFakeCamera();
+      qrCamera.text = 'https://example.com';
+      const scanner = await openScanner(user);
+      expect(await within(scanner).findByText("This QR code doesn't contain a MyMusicCoach session.")).toBeTruthy();
+      await user.click(within(scanner).getByRole('button', { name: 'Close' }));
+
+      installFakeCamera({ denied: true });
+      await user.click(screen.getByRole('button', { name: 'Scan a QR code' }));
+      expect(await screen.findByText('Allow the camera to scan a QR code.')).toBeTruthy();
+    });
+
+    it('propose le partage en fichier quand la session a des fichiers joints', async () => {
+      await set('mmc_file_doc', { name: 'etude.pdf', data: 'data:application/pdf;base64,AA==', createdAt: Date.now() });
+      await set('mmc_exercises', [{ id: 1, name: 'Sight reading', duration: '10 min', sets: '', category: 'Théorie', attachment: { id: 'doc', name: 'etude.pdf' }, tempoHistory: [] }]);
+      await set('mmc_workouts', [{ id: 1, name: 'Reading', duration: '10 min', category: 'Théorie', exercises: [1] }]);
+      const { user } = await startApp();
+      await user.click(nav('Library'));
+      await user.click(screen.getByRole('button', { name: /^My sessions/ }));
+      await user.click(screen.getByRole('button', { name: 'More options: Reading' }));
+      await user.click(screen.getByRole('menuitem', { name: 'QR code' }));
+      const share = screen.getByRole('dialog', { name: 'Share with a QR code' });
+      expect(await within(share).findByText(/Attached files .* don't fit in the QR code/)).toBeTruthy();
+      expect(within(share).getByRole('button', { name: 'Share as a file' })).toBeTruthy();
+      // Le QR code ne contient pas le fichier
+      const text = (await within(share).findByRole('img')).dataset.qrText;
+      expect(text.length).toBeLessThan(300);
     });
   });
 });
