@@ -13,6 +13,7 @@ import { DEFAULT_SETTINGS, DEFAULT_EXERCISES, DEFAULT_WORKOUTS, DEFAULT_SCHEDULE
 import { getDayKey, normalizeDate } from './utils/practiceStats';
 import { getScheduledWorkoutIds, isWeekSchedule, normalizeSchedule, removeWorkoutFromSchedule as withoutWorkout } from './utils/schedule';
 import { maxIdOf, normalizeExerciseFields } from './utils/exercises';
+import { cleanRecordings, withoutMissingRecordings } from './utils/recordings';
 import { changePieceStatus, PIECE_PROGRESS_PREFIX, recordPiecePractice, workoutPieces } from './utils/repertoire';
 import { elapsedMinutes, formatMinutes, parseMinutesInput, plannedMinutes } from './utils/practiceTime';
 import { parseBackup } from './utils/backup';
@@ -190,11 +191,16 @@ const MyMusicCoach = () => {
         if (deleted.changed) applyMigrated(setDeletedExercises, deleted.exercises);
         // Les partitions et tablatures des morceaux sont aussi des pièces jointes
         await deleteOrphanAttachments([active.exercises, deleted.exercises, pieces], startedAt);
+        // Enregistrements de soi : fichiers orphelins supprimés, prises sans fichier retirées des listes
+        const existing = await cleanRecordings([active.exercises, deleted.exercises, pieces], startedAt);
+        for (const setList of [setExercises, setDeletedExercises, setPieces]) {
+          setList(prev => withoutMissingRecordings(prev, existing) ?? prev);
+        }
       } catch (error) {
         console.error('Erreur migration des pièces jointes:', error);
       }
     })();
-  }, [exercisesLoading, deletedExercisesLoading, piecesLoading, exercises, deletedExercises, pieces, setExercises, setDeletedExercises]);
+  }, [exercisesLoading, deletedExercisesLoading, piecesLoading, exercises, deletedExercises, pieces, setExercises, setDeletedExercises, setPieces]);
 
   // Migration depuis localStorage et demande de persistance au démarrage
   useEffect(() => {
@@ -636,6 +642,13 @@ const MyMusicCoach = () => {
     setEditingSessionDuration(session.durationMinutes ? String(session.durationMinutes) : '');
   };
 
+  // Enregistrements de soi d'un exercice ou d'un morceau (utils/recordings.js)
+  const updateRecordings = (kind, id, update) => {
+    const apply = (item) => ({ ...item, recordings: update(item.recordings || []) });
+    if (kind === 'piece') updatePiece(id, apply);
+    else setExercises(prev => prev.map(ex => (ex.id === id ? apply(ex) : ex)));
+  };
+
   // Noter après coup une session qui n'a pas été lancée (ex. travaillée en cours), à la date choisie
   const startLogSession = (workout, date) => {
     setEditingSession({ isNew: true, date, workoutId: workout.id, workoutName: workoutName(workout) });
@@ -879,8 +892,9 @@ const MyMusicCoach = () => {
         const exercise = exercises.find(ex => ex.id === exId);
         if (!exercise) return null;
         // Retirer l'ID (conflits à l'import) et la référence locale à la pièce jointe
+        // (les enregistrements de soi restent sur l'appareil)
         // eslint-disable-next-line no-unused-vars
-        const { id, attachment, ...exerciseData } = exercise;
+        const { id, attachment, recordings, ...exerciseData } = exercise;
         // Le fichier joint voyage avec la session (format fileData, lisible par toutes les versions)
         const file = attachment ? await loadAttachment(attachment.id) : null;
         // Le contenu d'exemple est exporté dans la langue affichée
@@ -949,7 +963,7 @@ const MyMusicCoach = () => {
         const newExercises = importData.exercises.map((exerciseData, index) => {
           // Une éventuelle référence de pièce jointe désigne un fichier de l'autre appareil
           // eslint-disable-next-line no-unused-vars
-          const { attachment, ...data } = exerciseData;
+          const { attachment, recordings, ...data } = exerciseData;
           return { ...data, id: firstNewExerciseId + index, tempoHistory: data.tempoHistory || [] };
         });
 
@@ -1025,7 +1039,7 @@ const MyMusicCoach = () => {
     setShowExportModal, setShowImportModal, setShowMetronome, setShowPrivacyPolicy, setShowSchedule,
     setTimerFinished, setToasts, setUploadedFile,
     setWorkoutProgress, setWorkouts, settings, shareFile, showAllHistory,
-    showExerciseMenu, showToast, startEditSession, startLogSession, startTimer, startWorkout, stats,
+    showExerciseMenu, showToast, startEditSession, startLogSession, updateRecordings, startTimer, startWorkout, stats,
     stopTimer, t, timerActive, timerFinished, timerPaused, timerSeconds, toasts, translateCategory,
     translateDifficulty, updateExercise, updateSession, uploadedFile, workoutName,
     workoutProgress, workouts,

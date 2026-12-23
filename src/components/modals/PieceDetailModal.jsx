@@ -6,6 +6,7 @@ import { CENTERED_BOX_CLASS, CENTERED_OVERLAY_CLASS, CENTERED_OVERLAY_STYLE } fr
 import { useAttachment } from '../../hooks/useAttachment';
 import AttachmentView from '../AttachmentView';
 import AudioPlayer from '../AudioPlayer';
+import RecordingsPanel from '../RecordingsPanel';
 import YouTubePlayer from '../YouTubePlayer';
 import { parseYouTubeUrl } from '../../utils/media';
 import { PIECE_STATUS_BADGE } from '../../constants/appData';
@@ -18,7 +19,7 @@ import { tempoProgress } from '../../utils/tempo';
 const PieceDetailModal = () => {
   const {
     deletePiece, exercises, formatDisplayDate, formatMinutes, logPiecePractice, pieces, reviewPiece, savePieceTempo,
-    selectedPieceId, sessionHistory, setEditingPiece, setSelectedPieceId, t, updatePiece
+    selectedPieceId, sessionHistory, setEditingPiece, setSelectedPieceId, t, updatePiece, updateRecordings
   } = useApp();
   useBackHandler(() => setSelectedPieceId(null));
   const piece = pieces.find(p => p.id === selectedPieceId);
@@ -126,6 +127,9 @@ const PieceDetailModal = () => {
           {piece.link && parseYouTubeUrl(piece.link) && <YouTubePlayer url={piece.link} />}
 
           {file && <AttachmentView file={file} alt={piece.title} />}
+
+          {/* S'enregistrer et se réécouter */}
+          <RecordingsPanel recordings={piece.recordings} onChange={(update) => updateRecordings('piece', piece.id, update)} />
 
           {piece.link && !parseYouTubeUrl(piece.link) && (
             <a href={piece.link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-purple-600 dark:text-purple-400 font-medium break-all">

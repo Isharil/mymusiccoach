@@ -598,7 +598,7 @@
     "workout2Name": "Improvisation Blues"
   },
   "privacy": {
-    "updated": "Dernière mise à jour : octobre 2026",
+    "updated": "Dernière mise à jour : décembre 2026",
     "s1Title": "1. Données collectées",
     "s1Body": "MyMusicCoach ne collecte **aucune donnée personnelle** et n'envoie aucune information à des serveurs externes (sauf les vidéos YouTube que tu ajoutes, voir la section 7).",
     "s2Title": "2. Stockage local",
@@ -620,7 +620,7 @@
     "s7Title": "9. Contact",
     "s7Body": "Pour toute question sur cette politique, écris-nous à :",
     "micTitle": "6. Micro",
-    "micBody": "Le micro sert uniquement à l'accordeur, quand tu l'actives. Le son est analysé en direct sur ton appareil pour reconnaître la note : il n'est **jamais enregistré ni envoyé**."
+    "micBody": "Le micro sert à l'accordeur et à « M'enregistrer », uniquement quand tu les lances. Pour l'accordeur, le son est analysé en direct sur ton appareil et n'est **jamais enregistré**. Les prises de « M'enregistrer » sont **gardées uniquement sur ton appareil** : elles ne sont jamais envoyées, ne vont pas dans les sauvegardes et tu peux les supprimer à tout moment."
   },
   "practice": {
     "title": "Temps de pratique",
@@ -779,5 +779,21 @@
     "zoomOut": "Zoom arrière",
     "pageOf": "Page {current} sur {total}",
     "pageLabel": "Page {number}"
+  },
+  "recordings": {
+    "title": "M'enregistrer",
+    "hint": "Enregistre-toi au micro, puis réécoute-toi. Compare avec ta première prise pour entendre tes progrès.",
+    "record": "S'enregistrer",
+    "stop": "Arrêter",
+    "saved": "Prise enregistrée !",
+    "saveError": "Impossible d'enregistrer la prise.",
+    "micDenied": "Autorise le micro pour t'enregistrer.",
+    "unsupported": "L'enregistrement n'est pas disponible sur cet appareil.",
+    "playTake": "Écouter la prise du {label}",
+    "closeTake": "Fermer la prise du {label}",
+    "deleteTake": "Supprimer la prise du {label}",
+    "deleteConfirm": "Supprimer cette prise ?",
+    "firstTake": "1re prise",
+    "missing": "Ce fichier n'est plus sur l'appareil."
   }
 }

@@ -1,5 +1,6 @@
 import { Check, Clock, TrendingUp, Video, Activity, X, Edit2, Trash2, MoreVertical } from 'lucide-react';
 import Metronome from '../Metronome';
+import RecordingsPanel from '../RecordingsPanel';
 import { formatTime } from '../../utils/exercises';
 import { useAttachment } from '../../hooks/useAttachment';
 import AttachmentView from '../AttachmentView';
@@ -18,7 +19,7 @@ const ExerciseDetailModal = () => {
     setNewExerciseType, setSelectedExercise, setShowCreateExercise, setShowExerciseMenu,
     setTimerFinished, setWorkoutProgress, settings, showExerciseMenu, startTimer,
     stopTimer, t, timerActive, timerFinished, timerPaused, timerSeconds, translateCategory,
-    translateDifficulty, workoutProgress, workouts
+    translateDifficulty, updateRecordings, workoutProgress, workouts
   } = useApp();
   const close = () => {
     stopTimer();
@@ -326,6 +327,12 @@ const ExerciseDetailModal = () => {
               soundType={settings.metronomeSound}
               theme={settings.theme}
               onTempoChange={setMetronomeTempo}
+            />
+
+            {/* S'enregistrer et se réécouter (prises lues dans la liste à jour des exercices) */}
+            <RecordingsPanel
+              recordings={exercises.find(ex => ex.id === selectedExercise.id)?.recordings}
+              onChange={(update) => updateRecordings('exercise', selectedExercise.id, update)}
             />
 
             {/* Zone de notes/observations - pendant une session active, avec ou sans tempo */}

@@ -598,7 +598,7 @@
     "workout2Name": "Improvisación blues"
   },
   "privacy": {
-    "updated": "Última actualización: octubre de 2026",
+    "updated": "Última actualización: diciembre de 2026",
     "s1Title": "1. Datos recopilados",
     "s1Body": "MyMusicCoach **no recopila ningún dato personal** y no envía ninguna información a servidores externos (salvo los vídeos de YouTube que añadas, ver la sección 7).",
     "s2Title": "2. Almacenamiento local",
@@ -620,7 +620,7 @@
     "s7Title": "9. Contacto",
     "s7Body": "Para cualquier pregunta sobre esta política, escríbenos a:",
     "micTitle": "6. Micrófono",
-    "micBody": "El micrófono solo lo usa el afinador, cuando lo activas. El sonido se analiza en directo en tu dispositivo para reconocer la nota: **nunca se graba ni se envía**."
+    "micBody": "El micrófono lo usan el afinador y «Grabarme», solo cuando los inicias. Con el afinador, el sonido se analiza en directo en tu dispositivo y **nunca se graba**. Las tomas de «Grabarme» se **guardan solo en tu dispositivo**: nunca se envían, no se incluyen en las copias de seguridad y puedes borrarlas en cualquier momento."
   },
   "practice": {
     "title": "Tiempo de práctica",
@@ -779,5 +779,21 @@
     "zoomOut": "Alejar",
     "pageOf": "Página {current} de {total}",
     "pageLabel": "Página {number}"
+  },
+  "recordings": {
+    "title": "Grabarme",
+    "hint": "Grábate con el micrófono y luego escúchate. Compara con tu primera toma para oír tu progreso.",
+    "record": "Grabar",
+    "stop": "Detener",
+    "saved": "¡Toma guardada!",
+    "saveError": "No se pudo guardar la toma.",
+    "micDenied": "Permite el micrófono para grabarte.",
+    "unsupported": "La grabación no está disponible en este dispositivo.",
+    "playTake": "Escuchar la toma del {label}",
+    "closeTake": "Cerrar la toma del {label}",
+    "deleteTake": "Borrar la toma del {label}",
+    "deleteConfirm": "¿Borrar esta toma?",
+    "firstTake": "1.ª toma",
+    "missing": "Este archivo ya no está en el dispositivo."
   }
 }

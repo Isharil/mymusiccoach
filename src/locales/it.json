@@ -598,7 +598,7 @@
     "workout2Name": "Improvvisazione blues"
   },
   "privacy": {
-    "updated": "Ultimo aggiornamento: ottobre 2026",
+    "updated": "Ultimo aggiornamento: dicembre 2026",
     "s1Title": "1. Dati raccolti",
     "s1Body": "MyMusicCoach **non raccoglie alcun dato personale** e non invia alcuna informazione a server esterni (tranne i video YouTube che aggiungi, vedi la sezione 7).",
     "s2Title": "2. Archiviazione locale",
@@ -620,7 +620,7 @@
     "s7Title": "9. Contatti",
     "s7Body": "Per qualsiasi domanda su questa informativa, scrivici a:",
     "micTitle": "6. Microfono",
-    "micBody": "Il microfono è usato solo dall'accordatore, quando lo attivi. Il suono viene analizzato in tempo reale sul tuo dispositivo per riconoscere la nota: **non viene mai registrato né inviato**."
+    "micBody": "Il microfono è usato dall'accordatore e da «Registrarmi», solo quando li avvii. Con l'accordatore, il suono viene analizzato in tempo reale sul tuo dispositivo e **non viene mai registrato**. Le registrazioni di «Registrarmi» restano **solo sul tuo dispositivo**: non vengono mai inviate, non sono incluse nei backup e puoi eliminarle in qualsiasi momento."
   },
   "practice": {
     "title": "Tempo di pratica",
@@ -779,5 +779,21 @@
     "zoomOut": "Riduci",
     "pageOf": "Pagina {current} di {total}",
     "pageLabel": "Pagina {number}"
+  },
+  "recordings": {
+    "title": "Registrarmi",
+    "hint": "Registrati col microfono, poi riascoltati. Confronta con la tua prima registrazione per sentire i progressi.",
+    "record": "Registra",
+    "stop": "Ferma",
+    "saved": "Registrazione salvata!",
+    "saveError": "Impossibile salvare la registrazione.",
+    "micDenied": "Consenti il microfono per registrarti.",
+    "unsupported": "La registrazione non è disponibile su questo dispositivo.",
+    "playTake": "Ascolta la registrazione del {label}",
+    "closeTake": "Chiudi la registrazione del {label}",
+    "deleteTake": "Elimina la registrazione del {label}",
+    "deleteConfirm": "Eliminare questa registrazione?",
+    "firstTake": "1ª registrazione",
+    "missing": "Questo file non è più sul dispositivo."
   }
 }

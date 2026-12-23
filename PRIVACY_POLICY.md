@@ -1,6 +1,6 @@
 # Privacy Policy – MyMusicCoach
 
-**Last updated:** October 20, 2026
+**Last updated:** December 23, 2026
 
 ## Introduction
 
@@ -45,7 +45,12 @@ If you enable practice reminders, notifications are handled locally on your devi
 
 ## Microphone
 
-The microphone (Android permission `RECORD_AUDIO`) is used only by the built-in tuner, and only after you turn the tuner on. Sound is analyzed in real time on your device to recognize the note being played. **Audio is never recorded, stored, or transmitted.** The microphone is released as soon as you stop the tuner, close it, or leave the application.
+The microphone (Android permission `RECORD_AUDIO`) is used by two features, and only after you start them:
+
+- **Tuner**: sound is analyzed in real time on your device to recognize the note being played. This audio is never recorded, stored, or transmitted.
+- **Record myself**: when you press Record on an exercise or a piece, your take is saved **only on your device** so you can listen back. Takes are never transmitted, are not included in backup files, and can be deleted at any time.
+
+The microphone is released as soon as you stop the tuner or the recording, close it, or leave the application.
 
 ## YouTube Videos
 

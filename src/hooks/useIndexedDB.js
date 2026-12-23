@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { get, set, del } from 'idb-keyval';
 import { BACKUP_KEYS, createBackup } from '../utils/backup';
 import { deleteAllAttachments, exportAttachments, importAttachments } from '../utils/attachments';
+import { deleteAllRecordings } from '../utils/recordings';
 
 // Liste des clés utilisées par l'application
 const APP_KEYS = [
@@ -161,6 +162,7 @@ export async function clearAppStorage() {
       await del(key);
     }
     await deleteAllAttachments();
+    await deleteAllRecordings();
     // Aussi nettoyer localStorage pour être sûr
     APP_KEYS.forEach(key => {
       try {

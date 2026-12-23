@@ -598,7 +598,7 @@
     "workout2Name": "Blues improvisation"
   },
   "privacy": {
-    "updated": "Last updated: October 2026",
+    "updated": "Last updated: December 2026",
     "s1Title": "1. Data collection",
     "s1Body": "MyMusicCoach does **not collect any personal data** and does not send any information to external servers (except YouTube videos you add, see section 7).",
     "s2Title": "2. Local storage",
@@ -620,7 +620,7 @@
     "s7Title": "9. Contact",
     "s7Body": "For any question about this policy, write to us at:",
     "micTitle": "6. Microphone",
-    "micBody": "The microphone is only used by the tuner, when you turn it on. Sound is analyzed live on your device to recognize the note: it is **never recorded or sent**."
+    "micBody": "The microphone is used by the tuner and by \"Record myself\", only when you start them. For the tuner, sound is analyzed live on your device and is **never recorded**. Takes from \"Record myself\" are **kept only on your device**: they are never sent, are not included in backups, and you can delete them at any time."
   },
   "practice": {
     "title": "Practice time",
@@ -779,5 +779,21 @@
     "zoomOut": "Zoom out",
     "pageOf": "Page {current} of {total}",
     "pageLabel": "Page {number}"
+  },
+  "recordings": {
+    "title": "Record myself",
+    "hint": "Record yourself with the microphone, then listen back. Compare with your first take to hear your progress.",
+    "record": "Record",
+    "stop": "Stop",
+    "saved": "Take saved!",
+    "saveError": "Couldn't save the take.",
+    "micDenied": "Allow the microphone to record yourself.",
+    "unsupported": "Recording isn't available on this device.",
+    "playTake": "Play take from {label}",
+    "closeTake": "Close take from {label}",
+    "deleteTake": "Delete take from {label}",
+    "deleteConfirm": "Delete this take?",
+    "firstTake": "1st take",
+    "missing": "This file is no longer on the device."
   }
 }

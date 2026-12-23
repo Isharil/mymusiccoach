@@ -598,7 +598,7 @@
     "workout2Name": "Blues-Improvisation"
   },
   "privacy": {
-    "updated": "Zuletzt aktualisiert: Oktober 2026",
+    "updated": "Zuletzt aktualisiert: Dezember 2026",
     "s1Title": "1. Erhobene Daten",
     "s1Body": "MyMusicCoach erhebt **keine personenbezogenen Daten** und sendet keine Informationen an externe Server (außer YouTube-Videos, die du hinzufügst, siehe Abschnitt 7).",
     "s2Title": "2. Lokale Speicherung",
@@ -620,7 +620,7 @@
     "s7Title": "9. Kontakt",
     "s7Body": "Bei Fragen zu dieser Erklärung schreib uns an:",
     "micTitle": "6. Mikrofon",
-    "micBody": "Das Mikrofon wird nur vom Stimmgerät verwendet, wenn du es aktivierst. Der Klang wird live auf deinem Gerät analysiert, um den Ton zu erkennen: Er wird **nie aufgenommen oder gesendet**."
+    "micBody": "Das Mikrofon wird vom Stimmgerät und von „Mich aufnehmen“ verwendet, nur wenn du sie startest. Beim Stimmgerät wird der Klang live auf deinem Gerät analysiert und **nie aufgenommen**. Aufnahmen von „Mich aufnehmen“ bleiben **nur auf deinem Gerät**: Sie werden nie gesendet, sind nicht in Sicherungen enthalten und du kannst sie jederzeit löschen."
   },
   "practice": {
     "title": "Übungszeit",
@@ -779,5 +779,21 @@
     "zoomOut": "Verkleinern",
     "pageOf": "Seite {current} von {total}",
     "pageLabel": "Seite {number}"
+  },
+  "recordings": {
+    "title": "Mich aufnehmen",
+    "hint": "Nimm dich mit dem Mikrofon auf und hör dich dann an. Vergleiche mit deiner ersten Aufnahme, um deine Fortschritte zu hören.",
+    "record": "Aufnehmen",
+    "stop": "Stopp",
+    "saved": "Aufnahme gespeichert!",
+    "saveError": "Die Aufnahme konnte nicht gespeichert werden.",
+    "micDenied": "Erlaube das Mikrofon, um dich aufzunehmen.",
+    "unsupported": "Aufnehmen ist auf diesem Gerät nicht verfügbar.",
+    "playTake": "Aufnahme vom {label} abspielen",
+    "closeTake": "Aufnahme vom {label} schließen",
+    "deleteTake": "Aufnahme vom {label} löschen",
+    "deleteConfirm": "Diese Aufnahme löschen?",
+    "firstTake": "1. Aufnahme",
+    "missing": "Diese Datei ist nicht mehr auf dem Gerät."
   }
 }

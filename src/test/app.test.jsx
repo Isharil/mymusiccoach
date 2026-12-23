@@ -1554,4 +1554,74 @@ describe('MyMusicCoach', () => {
       await stored('mmc_exercises', (list) => list?.[2]?.baseTempo === 0);
     });
   });
+  describe("s'enregistrer", () => {
+    // Micro et enregistreur simulés : chaque prise contient le texte « prise »
+    const installFakeRecorder = () => {
+      const track = { stop: vi.fn() };
+      Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [track] }) } });
+      window.MediaRecorder = class {
+        state = 'inactive';
+        mimeType = 'audio/webm';
+        start() { this.state = 'recording'; }
+        stop() {
+          this.state = 'inactive';
+          this.ondataavailable?.({ data: new Blob(['prise'], { type: 'audio/webm' }) });
+          this.onstop?.();
+        }
+      };
+      return { track };
+    };
+    afterEach(() => {
+      delete window.MediaRecorder;
+      delete navigator.mediaDevices;
+    });
+
+    it('enregistre des prises sur un morceau, les réécoute et les supprime, sans les mettre dans les sauvegardes', async () => {
+      const { track } = installFakeRecorder();
+      await set('mmc_pieces', [{ id: 1, title: 'Romance', status: 'learning', tempoHistory: [] }]);
+      const { user } = await startApp();
+      await user.click(nav('Library'));
+      await user.click(screen.getByRole('button', { name: /^My pieces/ }));
+      await user.click(screen.getByRole('button', { name: /Romance/ }));
+      const detail = screen.getByRole('dialog', { name: 'Romance' });
+
+      await user.click(within(detail).getByRole('button', { name: 'Record' }));
+      await user.click(await within(detail).findByRole('button', { name: /^Stop/ }));
+      expect(await screen.findByText('Take saved!')).toBeTruthy();
+      expect(track.stop).toHaveBeenCalled();
+      await user.click(within(detail).getByRole('button', { name: 'Record' }));
+      await user.click(await within(detail).findByRole('button', { name: /^Stop/ }));
+      const pieces = await stored('mmc_pieces', (list) => list?.[0]?.recordings?.length === 2);
+      expect(pieces[0].recordings[0]).toMatchObject({ date: '2026-10-12', seconds: 1 });
+      const fileKeys = (await keys()).filter(k => String(k).startsWith('mmc_rec_'));
+      expect(fileKeys).toHaveLength(2);
+
+      // La première prise est repérée ; l'écoute charge le fichier
+      expect(within(detail).getByText('1st take')).toBeTruthy();
+      await user.click(within(detail).getAllByRole('button', { name: /^Play take from Oct 12, 2026/ })[0]);
+      await waitFor(() => expect(detail.querySelector('audio')).not.toBeNull());
+
+      // Suppression : la prise et son fichier disparaissent
+      await user.click(within(detail).getAllByRole('button', { name: /^Delete take from/ })[0]);
+      await stored('mmc_pieces', (list) => list?.[0]?.recordings?.length === 1);
+      await waitFor(async () => expect((await keys()).filter(k => String(k).startsWith('mmc_rec_'))).toHaveLength(1));
+    });
+
+    it("retire au démarrage les prises dont le fichier n'est plus là (données restaurées sur un autre appareil)", async () => {
+      await set('mmc_exercises', [{ id: 1, name: 'Scales', duration: '5 min', sets: '', category: 'Technique', recordings: [{ id: 'elsewhere', date: '2026-10-01', seconds: 30 }], tempoHistory: [] }]);
+      await startApp();
+      await stored('mmc_exercises', (list) => list?.[0]?.recordings?.length === 0);
+    });
+
+    it("propose de s'enregistrer sur la fiche d'un exercice", async () => {
+      installFakeRecorder();
+      const { user } = await startApp();
+      await user.click(nav('Library'));
+      await user.click(screen.getByRole('button', { name: /^My exercises/ }));
+      await user.click(await screen.findByText('Rhythm exercise'));
+      await user.click(screen.getByRole('button', { name: 'Record' }));
+      await user.click(await screen.findByRole('button', { name: /^Stop/ }));
+      await stored('mmc_exercises', (list) => list?.find(ex => ex.id === 2)?.recordings?.length === 1);
+    });
+  });
 });
